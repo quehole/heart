@@ -10,7 +10,7 @@ import {
 test('rose uses four progressively smaller overlapping whorls', () => {
   assert.deepEqual(
     Object.fromEntries(Object.entries(ROSE_RINGS).map(([name, ring]) => [name, ring.angles.length])),
-    { outer: 11, middle: 8, inner: 6, core: 4 },
+    { outer: 14, middle: 11, inner: 8, core: 5 },
   );
   assert.ok(ROSE_RINGS.outer.width > ROSE_RINGS.middle.width);
   assert.ok(ROSE_RINGS.middle.width > ROSE_RINGS.inner.width);
@@ -98,17 +98,17 @@ test('petal placements remain finite and within expected bounds', () => {
         assert.ok(Number.isFinite(Number(value)), `${name}[${index}] contains a non-finite placement`);
       }
       assert.ok(Math.abs(placement.radialOffset) <= ring.radialJitter);
-      assert.ok(Math.abs(placement.tangentOffset) <= ring.tangentJitter + 12 * ({ outer: 1, middle: 0.68, inner: 0.42, core: 0.24 }[name]));
-      assert.ok(placement.widthScale >= 0.72 && placement.widthScale <= 1.35);
-      assert.ok(placement.lengthScale >= 0.68 && placement.lengthScale <= 1.48);
+      assert.ok(Math.abs(placement.tangentOffset) <= ring.tangentJitter + 4.5 * ({ outer: 1, middle: 0.68, inner: 0.42, core: 0.24 }[name]));
+      assert.ok(placement.widthScale >= 0.84 && placement.widthScale <= 1.18);
+      assert.ok(placement.lengthScale >= 0.82 && placement.lengthScale <= 1.24);
     }
   }
 });
 test('the outer bloom has a deliberately directional silhouette', () => {
   const placements = ROSE_RINGS.outer.angles.map((_, index) => getPetalPlacement('outer', index));
   const reaches = placements.map((placement) => placement.lengthScale);
-  assert.ok(Math.max(...reaches) - Math.min(...reaches) > 0.3);
-  assert.ok(reaches.some((reach) => reach > 1.08));
-  assert.ok(reaches.some((reach) => reach < 0.82));
+  assert.ok(Math.max(...reaches) - Math.min(...reaches) > 0.12);
+  assert.ok(reaches.some((reach) => reach > 1.04));
+  assert.ok(reaches.some((reach) => reach < 0.94));
 });
 

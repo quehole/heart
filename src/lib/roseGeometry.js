@@ -1,59 +1,59 @@
 export const ROSE_RINGS = {
   outer: {
-    radius: 34,
-    width: 122,
-    length: 148,
-    angles: [-158, -130, -101, -70, -37, -4, 34, 72, 109, 147, 178],
+    radius: 39,
+    width: 118,
+    length: 142,
+    angles: [-158, -135, -111, -88, -62, -38, -12, 14, 36, 61, 83, 109, 132, 158],
     twist: 9,
-    radialJitter: 13,
-    tangentJitter: 17,
-    widthVariance: 0.2,
-    lengthVariance: 0.22,
+    radialJitter: 8.5,
+    tangentJitter: 12,
+    widthVariance: 0.14,
+    lengthVariance: 0.15,
     delay: 4.02,
     stagger: 0.078,
     duration: 2.55,
     seed: 13,
   },
   middle: {
-    radius: 26,
-    width: 106,
-    length: 123,
-    angles: [-157, -112, -68, -18, 25, 61, 111, 164],
+    radius: 27,
+    width: 98,
+    length: 120,
+    angles: [-160, -135, -101, -67, -31, 1, 29, 61, 94, 128, 161],
     twist: 25,
-    radialJitter: 9,
-    tangentJitter: 12,
-    widthVariance: 0.16,
-    lengthVariance: 0.17,
+    radialJitter: 5.8,
+    tangentJitter: 8,
+    widthVariance: 0.12,
+    lengthVariance: 0.13,
     delay: 3.16,
     stagger: 0.09,
     duration: 2.2,
     seed: 29,
   },
   inner: {
-    radius: 14,
-    width: 82,
-    length: 99,
-    angles: [-143, -82, -19, 53, 109, 174],
+    radius: 15,
+    width: 76,
+    length: 97,
+    angles: [-160, -125, -70, -32, 16, 52, 104, 148],
     twist: 42,
-    radialJitter: 6,
-    tangentJitter: 8,
-    widthVariance: 0.12,
-    lengthVariance: 0.13,
+    radialJitter: 3.8,
+    tangentJitter: 5,
+    widthVariance: 0.09,
+    lengthVariance: 0.1,
     delay: 2.48,
     stagger: 0.102,
     duration: 1.82,
     seed: 47,
   },
   core: {
-    radius: 4,
-    width: 60,
-    length: 73,
-    angles: [-150, -53, 42, 151],
+    radius: 5,
+    width: 56,
+    length: 72,
+    angles: [-158, -110, -25, 35, 130],
     twist: 56,
-    radialJitter: 3,
-    tangentJitter: 4,
-    widthVariance: 0.1,
-    lengthVariance: 0.1,
+    radialJitter: 2,
+    tangentJitter: 2.5,
+    widthVariance: 0.07,
+    lengthVariance: 0.08,
     delay: 1.92,
     stagger: 0.12,
     duration: 1.55,
@@ -90,21 +90,21 @@ function angularLobe(angle, centre, spread) {
 }
 
 /**
- * The bloom deliberately grows farther on its right-hand sweep and tucks on
- * the opposite side. This changes the flower's silhouette, not just its detail.
+ * A restrained growth bias gives the outer edge a little natural variation
+ * without pulling the whole bloom into a visibly lopsided shape.
  */
 function silhouetteBias(angle) {
   return (
-    0.3 * angularLobe(angle, 43, 34) +
-    0.13 * angularLobe(angle, 137, 42) -
-    0.24 * angularLobe(angle, -104, 36) -
-    0.14 * angularLobe(angle, -7, 30)
+    0.13 * angularLobe(angle, 43, 38) +
+    0.055 * angularLobe(angle, 137, 46) -
+    0.095 * angularLobe(angle, -104, 40) -
+    0.045 * angularLobe(angle, -7, 34)
   );
 }
 
 /**
- * Gives each petal an individual position while shaping the whole bloom into
- * an uneven, leaning flower instead of a set of concentric circular whorls.
+ * Keeps each petal individual while preserving a full, balanced bloom.
+ * Most variation stays in the petal itself, with only small placement offsets.
  */
 export function getPetalPlacement(ring, index) {
   const layout = ROSE_RINGS[ring];
@@ -118,21 +118,21 @@ export function getPetalPlacement(ring, index) {
   const influence = { outer: 1, middle: 0.68, inner: 0.42, core: 0.24 }[ring];
 
   return {
-    angle: baseAngle + noise(seed, 23) * (ring === 'outer' ? 9 : 7) + bias * 4,
-    radialOffset: noise(seed, 11) * layout.radialJitter + bias * layout.radius * 0.28,
-    tangentOffset: noise(seed, 12) * layout.tangentJitter + bias * 12 * influence,
-    twist: layout.twist + noise(seed, 13) * (ring === 'outer' ? 19 : 13) + bias * 9,
+    angle: baseAngle + noise(seed, 23) * (ring === 'outer' ? 4.8 : 3.6) + bias * 1.8,
+    radialOffset: noise(seed, 11) * layout.radialJitter + bias * layout.radius * 0.1,
+    tangentOffset: noise(seed, 12) * layout.tangentJitter + bias * 4.5 * influence,
+    twist: layout.twist + noise(seed, 13) * (ring === 'outer' ? 12 : 8) + bias * 4,
     widthScale: clamp(
-      1 + noise(seed, 14) * layout.widthVariance + bias * influence * 0.16,
-      0.72,
-      1.35,
+      1 + noise(seed, 14) * layout.widthVariance + bias * influence * 0.055,
+      0.84,
+      1.18,
     ),
     lengthScale: clamp(
-      1 + noise(seed, 15) * layout.lengthVariance + bias * influence,
-      0.68,
-      1.48,
+      1 + noise(seed, 15) * layout.lengthVariance + bias * influence * 0.28,
+      0.82,
+      1.24,
     ),
-    lean: noise(seed, 16) * (ring === 'outer' ? 11 : 7) + bias * 13,
+    lean: noise(seed, 16) * (ring === 'outer' ? 6 : 4) + bias * 5,
     sway: noise(seed, 17) * 0.16,
     settleDelay: (Math.abs(noise(seed, 18)) * 4.2).toFixed(2),
   };

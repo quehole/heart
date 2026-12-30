@@ -232,22 +232,22 @@ export default function App() {
           </g>
 
           <g className="rose-layer rose-layer--outer" filter="url(#rose-contact-shadow)">
-            <g transform="translate(407 319) rotate(-17) scale(.94 1.16) translate(-400 -326)">
+            <g transform="translate(402 324) rotate(-6) scale(1.06 .97) translate(-400 -326)">
               {ROSE_RINGS.outer.angles.map((_, index) => <Petal key={index} index={index} ring="outer" />)}
             </g>
           </g>
           <g className="rose-layer rose-layer--middle" filter="url(#rose-contact-shadow)">
-            <g transform="translate(396 330) rotate(8) scale(1.02 1.04) translate(-400 -326)">
+            <g transform="translate(400 326) rotate(4) scale(1.01 1.02) translate(-400 -326)">
               {ROSE_RINGS.middle.angles.map((_, index) => <Petal key={index} index={index} ring="middle" />)}
             </g>
           </g>
           <g className="rose-layer rose-layer--inner" filter="url(#rose-contact-shadow)">
-            <g transform="translate(403 323) rotate(-12) scale(.94 1.05) translate(-400 -326)">
+            <g transform="translate(400 326) rotate(-7) scale(.98 1.02) translate(-400 -326)">
               {ROSE_RINGS.inner.angles.map((_, index) => <Petal key={index} index={index} ring="inner" />)}
             </g>
           </g>
           <g className="rose-layer rose-layer--core" filter="url(#rose-contact-shadow)">
-            <g transform="translate(398 329) rotate(18) scale(.88 1.04) translate(-400 -326)">
+            <g transform="translate(400 326) rotate(8) scale(.94 1.04) translate(-400 -326)">
               {ROSE_RINGS.core.angles.map((_, index) => <Petal key={index} index={index} ring="core" />)}
             </g>
           </g>
