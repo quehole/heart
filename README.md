@@ -1,6 +1,6 @@
-# Heart to Flower
+# From Faria
 
-A small, interactive experience: tap a softly beating heart and watch its silhouette morph into a blooming flower.
+An interactive botanical moment. Tap the heart and watch it unfold into a layered flower.
 
 ## Run locally
 
@@ -16,12 +16,6 @@ npm run build
 npm run preview
 ```
 
-## How the animation works
+## Experience
 
-- The heart and flower outlines are generated from matching sets of 120 points.
-- On interaction, the heart beats, then a small request-animation-frame loop interpolates those points into the five-lobed flower silhouette. The path stays continuous throughout the morph, so the heart does not disappear and get swapped for a separate image.
-- The stem, leaves, petal details, and a restrained particle burst reveal in sequence around the morph.
-- The experience supports pointer, touch, and keyboard interaction. Visitors can tap the flower to replay the transformation.
-- `prefers-reduced-motion` skips the animated sequence and moves directly to the finished flower.
-
-The animation uses native SVG, CSS, and React. No animation library is required.
+The scene is built with React, SVG and CSS. Three independently staggered petal layers unfold around a growing botanical centre, with a drawn stem and leaves, opening sepals, fine petal venation, pollen drift and ambient fireflies. The first interaction is locked for the duration of the bloom. Once complete, the flower settles into a restrained idle motion. Touch, pointer and keyboard activation are supported, and reduced-motion preferences are respected.

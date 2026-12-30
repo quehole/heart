@@ -1,458 +1,169 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500&family=Italiana&display=swap');
+
 :root {
   font-family: 'DM Sans', sans-serif;
-  color: #593e43;
-  background: #f7eee8;
+  color: #754a50;
+  background: #f8eee9;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-optical-sizing: auto;
-  font-weight: 400;
-  --ink: #593e43;
-  --muted-ink: #9b7e7c;
-  --paper: #f7eee8;
-  --rose: #df737a;
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-bloom: cubic-bezier(.16, .82, .24, 1);
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
+html, body, #root { width: 100%; min-width: 320px; min-height: 100%; margin: 0; }
+body { min-height: 100svh; overflow: hidden; }
+button { font: inherit; }
 
-html,
-body,
-#root {
-  width: 100%;
-  min-width: 320px;
-  min-height: 100%;
-  margin: 0;
-}
-
-body {
-  min-height: 100svh;
-  overflow: hidden;
-}
-
-button {
-  font: inherit;
-}
-
-.experience {
+.scene {
   position: relative;
   display: grid;
+  width: 100%;
   min-height: 100svh;
   overflow: hidden;
   isolation: isolate;
   place-items: center;
   background:
-    radial-gradient(ellipse at 50% 43%, rgba(255, 251, 246, 0.94) 0%, rgba(250, 242, 236, 0.7) 43%, transparent 72%),
-    linear-gradient(145deg, #f8f0ea 0%, #f3e7e1 54%, #f8eee7 100%);
+    radial-gradient(ellipse at 50% 42%, rgba(255, 252, 247, .98) 0%, rgba(255, 246, 240, .82) 35%, transparent 69%),
+    linear-gradient(145deg, #f9f0eb 0%, #f1e2df 55%, #f8eee8 100%);
 }
-
-.atmosphere {
+.ambient {
+  position: absolute;
+  z-index: -2;
+  width: min(62vw, 780px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(100px);
+  pointer-events: none;
+}
+.ambient--one { top: -37%; left: -24%; background: rgba(242, 177, 163, .26); }
+.ambient--two { right: -28%; bottom: -42%; background: rgba(188, 129, 153, .19); }
+.ambient-grain {
   position: absolute;
   z-index: -1;
   inset: 0;
-  overflow: hidden;
+  opacity: .12;
   pointer-events: none;
-}
-
-.atmosphere__glow {
-  position: absolute;
-  display: block;
-  width: min(44vw, 580px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  opacity: 0.48;
-  filter: blur(84px);
-}
-
-.atmosphere__glow--one {
-  top: -22%;
-  left: -16%;
-  background: rgba(242, 190, 172, 0.35);
-}
-
-.atmosphere__glow--two {
-  right: -18%;
-  bottom: -26%;
-  background: rgba(212, 157, 158, 0.2);
-}
-
-.atmosphere__grain {
-  position: absolute;
-  inset: 0;
-  opacity: 0.16;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.18'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.25'/%3E%3C/svg%3E");
   mix-blend-mode: multiply;
 }
-
-.moment {
+.artwork {
   position: relative;
-  display: flex;
-  width: min(100%, 720px);
-  min-height: min(760px, 100svh);
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 48px 24px 54px;
-  text-align: center;
-}
-
-.moment__intro {
-  position: relative;
-  z-index: 2;
-  margin-bottom: clamp(-24px, -2.8vh, -12px);
-  animation: intro-arrive 1.1s var(--ease-out) both;
-}
-
-.moment__eyebrow {
-  display: inline-block;
-  margin-bottom: 13px;
-  color: #a9827d;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.28em;
-}
-
-.moment h1 {
-  margin: 0;
-  color: var(--ink);
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: clamp(25px, 4vw, 34px);
-  font-weight: 500;
-  letter-spacing: -0.045em;
-  line-height: 1.2;
-  transition: opacity 500ms ease, transform 700ms var(--ease-out);
-}
-
-.bloom-button {
-  position: relative;
-  z-index: 1;
   display: grid;
-  width: min(74vw, 470px);
-  max-width: 100%;
-  aspect-ratio: 0.86;
-  flex: 0 1 auto;
+  width: min(91vw, 760px);
+  height: min(91svh, 850px);
   padding: 0;
   border: 0;
-  outline: none;
+  outline: 0;
   background: transparent;
   cursor: pointer;
   place-items: center;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
 }
-
-.bloom-button:focus-visible::after {
+.artwork:focus-visible { filter: drop-shadow(0 0 12px rgba(207, 116, 135, .42)); }
+.artwork:disabled { cursor: default; }
+.botanical { display: block; width: 100%; height: 100%; overflow: visible; }
+.signature {
   position: absolute;
-  inset: 15%;
-  border: 1px solid rgba(178, 111, 111, 0.42);
-  border-radius: 50%;
-  content: '';
+  right: 0;
+  bottom: max(27px, env(safe-area-inset-bottom));
+  left: 0;
+  color: rgba(126, 82, 84, .76);
+  font-family: 'Italiana', Georgia, serif;
+  font-size: clamp(20px, 2.4vw, 25px);
+  letter-spacing: .045em;
+  text-align: center;
   pointer-events: none;
+  animation: signature-in 1.8s ease both;
 }
 
-.bloom-button:disabled {
-  cursor: default;
-}
+.heart { transform-origin: 0 0; animation: heart-breathe 2.7s ease-in-out infinite; }
+.heart path:first-child { filter: drop-shadow(0 17px 22px rgba(170, 63, 91, .22)); }
+.heart path:last-child { opacity: .6; }
+.heart-bud { opacity: 1; transition: opacity .65s ease, transform .9s var(--ease-bloom); transform-origin: 400px 326px; }
+.scene--blooming .heart-bud, .scene--bloomed .heart-bud { opacity: 0; transform: scale(.08); }
+.scene--blooming .heart { animation: heart-awaken .95s ease-in-out both; }
 
-.bloom-art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transform-origin: 50% 46%;
-  transition: transform 1.1s var(--ease-out), filter 900ms ease;
-  will-change: transform;
-}
+.stem { opacity: 0; transform: translateY(115px) scaleY(.2); transform-origin: 400px 350px; transition: opacity 1.2s ease .45s, transform 2.4s var(--ease-bloom) .25s; }
+.stem__line { fill: none; stroke: url(#stem-gradient); stroke-width: 15; stroke-linecap: round; }
+.stem__shine { fill: none; stroke: rgba(218, 235, 190, .62); stroke-width: 3; stroke-linecap: round; }
+.leaf path:first-child { fill: #829d70; stroke: #577650; stroke-width: 2; }
+.leaf--right path:first-child { fill: #9caf7e; }
+.leaf__vein, .leaf__branch { fill: none; stroke: rgba(230, 241, 204, .76); stroke-width: 2.3; stroke-linecap: round; }
+.leaf__branch { stroke-width: 1.5; opacity: .65; }
+.leaf--left { transform-origin: 400px 624px; transform: scale(.05) rotate(-25deg); transition: transform 1.2s var(--ease-bloom) 2.1s; }
+.leaf--right { transform-origin: 400px 718px; transform: scale(.05) rotate(25deg); transition: transform 1.2s var(--ease-bloom) 2.45s; }
+.sepal { fill: #718d65; opacity: 0; transform-origin: 400px 350px; transform: scale(.2); transition: opacity .8s ease 1.1s, transform 1.1s var(--ease-bloom) 1s; }
 
-.bloom-button--heart .bloom-art {
-  transform: translateY(2px) scale(0.94);
-  filter: drop-shadow(0 18px 21px rgba(173, 87, 98, 0.13));
-  animation: heart-float 5.2s ease-in-out 1.1s infinite;
-}
+.flower { transform-origin: 400px 326px; }
+.petal { transform-box: view-box; transform-origin: 400px 326px; }
+.petal__shape, .petal__inner-light, .petal__vein { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+.petal__shape { fill: url(#petal-outer); stroke: rgba(176, 74, 111, .28); stroke-width: 2; filter: drop-shadow(0 8px 9px rgba(147, 61, 91, .16)); }
+.petal__inner-light { fill: url(#petal-inner); opacity: 0; mix-blend-mode: screen; }
+.petal__vein { fill: none; stroke: rgba(255, 240, 228, .55); stroke-width: 2.5; stroke-linecap: round; }
+.petal__vein--side { opacity: .45; stroke-width: 1.4; }
+.petal--mid .petal__shape { fill: url(#petal-mid); }
+.petal--inner .petal__shape { fill: url(#petal-inner); }
+.petal--outer .petal__shape { animation: petal-unfurl 1.75s var(--ease-bloom) var(--delay) both; }
+.petal--mid .petal__shape { animation: petal-unfurl-mid 1.5s var(--ease-bloom) var(--delay) both; }
+.petal--inner .petal__shape { animation: petal-unfurl-inner 1.3s var(--ease-bloom) var(--delay) both; }
+.petal--outer .petal__inner-light, .petal--mid .petal__inner-light, .petal--inner .petal__inner-light { animation: petal-detail 1.1s ease calc(var(--delay) + .35s) both; }
+.petal--outer .petal__vein, .petal--mid .petal__vein, .petal--inner .petal__vein { animation: petal-detail 1s ease calc(var(--delay) + .55s) both; }
 
-.bloom-button--pulsing .bloom-art {
-  animation: heartbeat 760ms ease-in-out both;
-}
+.bloom-halo { opacity: 0; transform: scale(.4); transform-origin: 400px 330px; filter: blur(14px); transition: opacity 2s ease 1.5s, transform 3s var(--ease-bloom) 1.1s; }
+.flower-core { opacity: 0; transform: translate(400px 326px) scale(.05); transform-origin: 400px 326px; transition: opacity .8s ease 3.35s, transform 1.5s var(--ease-bloom) 3.15s; }
+.core-shadow { fill: rgba(143, 77, 60, .2); filter: blur(7px); }
+.core-base { stroke: rgba(181, 118, 58, .55); stroke-width: 4; }
+.core-rim { fill: none; stroke: rgba(255, 246, 205, .65); stroke-width: 2; }
+.seed { fill: #9d602f; stroke: rgba(255, 225, 153, .58); stroke-width: .7; opacity: .85; }
+.stamen { opacity: 0; transform-origin: 0 0; }
+.stamen path { fill: none; stroke: #b97838; stroke-width: 3; stroke-linecap: round; }
+.stamen circle { fill: #fff0a9; stroke: #c58a45; stroke-width: 1.4; }
+.stamen { animation: stamen-appear .75s ease var(--stamen-delay) both; }
+.core-glint { fill: rgba(255, 255, 239, .75); filter: blur(2px); }
+.pollen circle { fill: #d99b54; opacity: 0; animation: pollen-rise 3.8s ease-in-out var(--delay) infinite; }
+.fireflies circle { fill: #fff2c6; opacity: 0; filter: drop-shadow(0 0 5px #f8c88b); animation: firefly 4.8s ease-in-out var(--float-delay) infinite; }
 
-.bloom-button--blooming .bloom-art,
-.bloom-button--bloomed .bloom-art {
-  transform: translateY(10px) scale(1.02);
-  filter: drop-shadow(0 22px 24px rgba(173, 87, 98, 0.15));
-}
+.scene--blooming .stem, .scene--bloomed .stem { opacity: 1; transform: translateY(0) scaleY(1); }
+.scene--blooming .leaf--left, .scene--bloomed .leaf--left { transform: scale(1) rotate(0); }
+.scene--blooming .leaf--right, .scene--bloomed .leaf--right { transform: scale(1) rotate(0); }
+.scene--blooming .sepal, .scene--bloomed .sepal { opacity: 1; transform: scale(1); }
+.scene--blooming .bloom-halo, .scene--bloomed .bloom-halo { opacity: 1; transform: scale(1.2); }
+.scene--blooming .flower-core, .scene--bloomed .flower-core { opacity: 1; transform: translate(400px 326px) scale(1); }
+.scene--blooming .pollen, .scene--bloomed .pollen { opacity: 1; }
+.scene--blooming .fireflies, .scene--bloomed .fireflies { opacity: 1; }
+.scene--bloomed .flower { animation: flower-sway 8s ease-in-out infinite; }
+.scene--bloomed .flower--mid { animation-delay: -2s; }
+.scene--bloomed .flower--inner { animation-delay: -4s; }
+.scene--bloomed .botanical { animation: garden-breathe 7s ease-in-out infinite; }
 
-.flower-head__shape {
-  fill: url(#heartFill);
-  transition: fill 700ms ease;
-}
-
-.bloom-button--blooming .flower-head__shape,
-.bloom-button--bloomed .flower-head__shape {
-  fill: url(#petalFill);
-}
-
-.flower-stem {
-  opacity: 0;
-  transform: translateY(22px);
-  transform-origin: 240px 340px;
-  transition:
-    opacity 850ms ease 450ms,
-    transform 1200ms var(--ease-out) 350ms;
-}
-
-.flower-stem__main,
-.flower-stem__leaf-vein {
-  fill: none;
-  stroke: #829678;
-  stroke-linecap: round;
-}
-
-.flower-stem__main {
-  stroke: url(#stemFill);
-  stroke-width: 9;
-}
-
-.flower-stem__leaf {
-  fill: #8fa080;
-  stroke: #7d9274;
-  stroke-width: 1.5;
-}
-
-.flower-stem__leaf--right {
-  fill: #9cab87;
-}
-
-.flower-stem__leaf-vein {
-  stroke-width: 1.5;
-  opacity: 0.75;
-}
-
-.bloom-button--blooming .flower-stem,
-.bloom-button--bloomed .flower-stem {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.flower-head__details {
-  opacity: 0;
-  transform: scale(0.4);
-  transform-origin: 240px 244px;
-  transition:
-    opacity 620ms ease 580ms,
-    transform 950ms var(--ease-out) 490ms;
-}
-
-.bloom-button--blooming .flower-head__details,
-.bloom-button--bloomed .flower-head__details {
-  opacity: 1;
-  transform: scale(1);
-}
-
-.flower-vein {
-  fill: none;
-  stroke: rgba(255, 224, 218, 0.43);
-  stroke-linecap: round;
-  stroke-width: 2.2;
-}
-
-.flower-center__shadow {
-  fill: rgba(153, 85, 72, 0.2);
-}
-
-.flower-center {
-  fill: url(#flowerCenter);
-  stroke: rgba(198, 142, 86, 0.48);
-  stroke-width: 1.5;
-}
-
-.flower-center__highlight {
-  fill: rgba(255, 255, 232, 0.76);
-}
-
-.flower-center__seed {
-  fill: rgba(153, 104, 56, 0.58);
-}
-
-.bloom-particles circle {
-  fill: #d88a78;
-  opacity: 0;
-  animation: particle-drift 950ms var(--ease-out) both;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.moment__footer {
-  display: flex;
-  min-height: 40px;
-  flex-direction: column;
-  align-items: center;
-  gap: 13px;
-  margin-top: clamp(-12px, -1.4vh, -4px);
-}
-
-.moment__instruction {
-  color: var(--muted-ink);
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: 0.24em;
-  transition: color 600ms ease;
-}
-
-.moment__ornament {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  opacity: 0.62;
-}
-
-.moment__ornament span {
-  width: 21px;
-  height: 1px;
-  background: #caa9a0;
-}
-
-.moment__ornament i {
-  width: 4px;
-  height: 4px;
-  border: 1px solid #c28d83;
-  border-radius: 50%;
-}
-
-.page-note {
-  position: absolute;
-  right: 28px;
-  bottom: 25px;
-  color: rgba(137, 105, 103, 0.58);
-  font-size: 8px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-}
-
-@keyframes intro-arrive {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes heart-float {
-  0%,
-  100% {
-    transform: translateY(2px) scale(0.94);
-  }
-  50% {
-    transform: translateY(-7px) scale(0.97);
-  }
-}
-
-@keyframes heartbeat {
-  0%,
-  100% {
-    transform: scale(0.94);
-  }
-  23% {
-    transform: scale(1.04);
-  }
-  41% {
-    transform: scale(0.98);
-  }
-  61% {
-    transform: scale(1.075);
-  }
-  78% {
-    transform: scale(0.99);
-  }
-}
-
-@keyframes particle-drift {
-  0% {
-    opacity: 0;
-    transform: translate(0, 0) scale(0.35);
-  }
-  22% {
-    opacity: 0.8;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--dx), var(--dy)) scale(0.05);
-  }
-}
+@keyframes heart-breathe { 0%, 100% { transform: scale(1); } 48% { transform: scale(1.035); } }
+@keyframes heart-awaken { 0% { transform: scale(1); } 30% { transform: scale(1.12); } 55% { transform: scale(.96); } 76% { transform: scale(1.09); } 100% { transform: scale(.9); } }
+@keyframes petal-unfurl { 0% { opacity: 0; transform: scale(.06, .12) rotate(-18deg); } 48% { opacity: 1; } 74% { transform: scale(1.06, 1.08) rotate(5deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes petal-unfurl-mid { 0% { opacity: 0; transform: scale(.05, .1) rotate(24deg); } 55% { opacity: 1; } 78% { transform: scale(1.08, 1.05) rotate(-5deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes petal-unfurl-inner { 0% { opacity: 0; transform: scale(.02, .08) rotate(-28deg); } 50% { opacity: 1; } 78% { transform: scale(1.08, 1.06) rotate(4deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes petal-detail { from { opacity: 0; } to { opacity: .78; } }
+@keyframes stamen-appear { from { opacity: 0; transform: scale(.1); } to { opacity: 1; transform: scale(1); } }
+@keyframes pollen-rise { 0% { opacity: 0; transform: translate(0, 0) scale(.3); } 20% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.05); } }
+@keyframes firefly { 0%, 100% { opacity: 0; transform: translateY(0) scale(.7); } 45% { opacity: .8; transform: translateY(-17px) scale(1.2); } }
+@keyframes flower-sway { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(.65deg); } }
+@keyframes garden-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.008); } }
+@keyframes signature-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (max-width: 600px) {
-  .moment {
-    min-height: 100svh;
-    padding: 36px 18px 48px;
-  }
-
-  .moment__intro {
-    margin-bottom: -17px;
-  }
-
-  .moment__eyebrow {
-    margin-bottom: 11px;
-    font-size: 8px;
-  }
-
-  .moment h1 {
-    font-size: clamp(24px, 7vw, 30px);
-  }
-
-  .bloom-button {
-    width: min(91vw, 440px);
-    aspect-ratio: 0.82;
-  }
-
-  .moment__footer {
-    margin-top: -13px;
-  }
-
-  .moment__instruction {
-    font-size: 8px;
-    letter-spacing: 0.2em;
-  }
-
-  .page-note {
-    right: 0;
-    bottom: 14px;
-    width: 100%;
-    text-align: center;
-    font-size: 7px;
-  }
+  .artwork { width: min(110vw, 620px); height: min(86svh, 760px); transform: translateY(-1.2vh); }
+  .signature { bottom: max(20px, env(safe-area-inset-bottom)); font-size: 22px; }
+  .ambient { filter: blur(70px); }
 }
-
 @media (max-height: 700px) and (min-width: 601px) {
-  .moment {
-    padding-top: 24px;
-    padding-bottom: 28px;
-  }
-
-  .bloom-button {
-    width: min(65vh, 410px);
-    max-height: 66svh;
-  }
-
-  .moment__intro {
-    margin-bottom: -32px;
-  }
+  .artwork { width: min(76vh, 640px); height: 94svh; }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  .bloom-button--heart .bloom-art {
-    animation: none;
-  }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .heart { animation: none; }
+  .scene--resting .heart-bud { opacity: 1; }
+  .scene--bloomed .heart-bud { opacity: 0; }
+  .scene--bloomed .flower__shape, .scene--bloomed .flower-core, .scene--bloomed .stem { opacity: 1; }
 }

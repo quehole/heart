@@ -1,261 +1,214 @@
 import { useEffect, useRef, useState } from 'react';
-import {
-  FLOWER_PATH,
-  HEART_PATH,
-  interpolateShape,
-} from './lib/flowerGeometry.js';
 
-const PARTICLES = Array.from({ length: 14 }, (_, index) => {
-  const angle = (index / 14) * Math.PI * 2 - Math.PI / 2;
-  const distance = 72 + (index % 3) * 9;
+const OUTER_PETALS = Array.from({ length: 12 }, (_, i) => i);
+const MID_PETALS = Array.from({ length: 10 }, (_, i) => i);
+const INNER_PETALS = Array.from({ length: 8 }, (_, i) => i);
+const POLLEN = Array.from({ length: 34 }, (_, i) => ({
+  x: 400 + Math.cos(i * 2.399) * (105 + (i % 5) * 13),
+  y: 326 + Math.sin(i * 2.399) * (105 + (i % 5) * 13),
+  dx: Math.cos(i * 2.399) * (35 + (i % 4) * 12),
+  dy: Math.sin(i * 2.399) * (42 + (i % 3) * 15) - 18,
+  delay: 2.1 + (i % 11) * 0.13,
+  radius: 1.2 + (i % 3) * 0.65,
+}));
 
-  return {
-    id: index,
-    x: 240 + Math.cos(angle) * distance,
-    y: 244 + Math.sin(angle) * distance,
-    dx: Math.cos(angle) * (42 + (index % 4) * 13),
-    dy: Math.sin(angle) * (46 + (index % 3) * 16) - 12,
-    delay: (index % 5) * 35 + 'ms',
-    radius: index % 3 === 0 ? 3 : 2,
-  };
-});
+function Petal({ index, count, ring, className }) {
+  const angle = (index / count) * 360 + (ring === 'mid' ? 18 : ring === 'inner' ? 22 : 0);
+  const delay = ring === 'outer'
+    ? 1.05 + (index % 4) * 0.105
+    : ring === 'mid'
+      ? 2.0 + (index % 5) * 0.09
+      : 2.78 + (index % 4) * 0.075;
 
-const VEINS = Array.from({ length: 5 }, (_, index) => {
-  const angle = (index / 5) * 360 - 90;
-  return { id: index, angle };
-});
+  return (
+    <g className={`petal ${className}`} transform={`translate(400 326) rotate(${angle})`}>
+      <path
+        className="petal__shape"
+        d="M 0 12 C -34 -28 -104 -105 -83 -185 C -69 -237 -21 -260 0 -276 C 21 -260 69 -237 83 -185 C 104 -105 34 -28 0 12 Z"
+        style={{ '--delay': `${delay}s` }}
+      />
+      <path
+        className="petal__inner-light"
+        d="M 0 -8 C -22 -58 -55 -132 -43 -192 C -35 -222 -13 -244 0 -253 C 13 -244 35 -222 43 -192 C 55 -132 22 -58 0 -8 Z"
+        style={{ '--delay': `${delay}s` }}
+      />
+      <path
+        className="petal__vein"
+        d="M 0 0 C -4 -74 8 -160 0 -249"
+        style={{ '--delay': `${delay}s` }}
+      />
+      <path className="petal__vein petal__vein--side" d="M 0 -96 C -18 -127 -35 -151 -48 -165" />
+      <path className="petal__vein petal__vein--side" d="M 0 -96 C 18 -127 35 -151 48 -165" />
+    </g>
+  );
+}
 
-function useReducedMotion() {
-  const [reducedMotion, setReducedMotion] = useState(false);
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const updatePreference = () => setReducedMotion(mediaQuery.matches);
-
-    updatePreference();
-    mediaQuery.addEventListener?.('change', updatePreference);
-
-    return () => mediaQuery.removeEventListener?.('change', updatePreference);
-  }, []);
-
-  return reducedMotion;
+function Heart() {
+  return (
+    <g className="heart" transform="translate(400 326)">
+      <path d="M 0 106 C -28 83 -157 -3 -157 -105 C -157 -190 -47 -211 0 -128 C 47 -211 157 -190 157 -105 C 157 -3 28 83 0 106 Z" fill="url(#heart-gradient)" />
+      <path d="M -104 -127 C -94 -169 -48 -176 -24 -154" fill="none" stroke="#fff1e8" strokeWidth="9" strokeLinecap="round" opacity=".52" />
+      <path d="M 0 88 C -44 48 -129 -18 -129 -103" fill="none" stroke="#a94361" strokeWidth="3" opacity=".22" />
+    </g>
+  );
 }
 
 export default function App() {
-  const [phase, setPhase] = useState('heart');
-  const [shapePath, setShapePath] = useState(HEART_PATH);
-  const reducedMotion = useReducedMotion();
-  const animationFrame = useRef(0);
-  const pulseTimer = useRef(0);
+  const [phase, setPhase] = useState('resting');
+  const timer = useRef(null);
+  const reducedMotion = useRef(false);
 
   useEffect(() => {
-    if (phase !== 'pulsing') return undefined;
-
-    if (reducedMotion) {
-      setShapePath(FLOWER_PATH);
-      setPhase('bloomed');
-      return undefined;
-    }
-
-    pulseTimer.current = window.setTimeout(() => {
-      setPhase('blooming');
-    }, 760);
-
-    return () => window.clearTimeout(pulseTimer.current);
-  }, [phase, reducedMotion]);
-
-  useEffect(() => {
-    if (phase !== 'blooming' && phase !== 'resetting') return undefined;
-
-    const isReverse = phase === 'resetting';
-    if (reducedMotion) {
-      setShapePath(isReverse ? HEART_PATH : FLOWER_PATH);
-      setPhase(isReverse ? 'heart' : 'bloomed');
-      return undefined;
-    }
-
-    const duration = 1450;
-    let startTime;
-
-    const animate = (timestamp) => {
-      if (startTime === undefined) startTime = timestamp;
-
-      const progress = Math.min((timestamp - startTime) / duration, 1);
-      setShapePath(interpolateShape(isReverse ? 1 - progress : progress));
-
-      if (progress < 1) {
-        animationFrame.current = window.requestAnimationFrame(animate);
-      } else {
-        setShapePath(isReverse ? HEART_PATH : FLOWER_PATH);
-        setPhase(isReverse ? 'heart' : 'bloomed');
-      }
+    const media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    reducedMotion.current = media.matches;
+    const update = () => { reducedMotion.current = media.matches; };
+    media.addEventListener?.('change', update);
+    return () => {
+      media.removeEventListener?.('change', update);
+      window.clearTimeout(timer.current);
     };
+  }, []);
 
-    animationFrame.current = window.requestAnimationFrame(animate);
-
-    return () => window.cancelAnimationFrame(animationFrame.current);
-  }, [phase, reducedMotion]);
-
-  useEffect(
-    () => () => {
-      window.clearTimeout(pulseTimer.current);
-      window.cancelAnimationFrame(animationFrame.current);
-    },
-    [],
-  );
-
-  const handleBloom = () => {
-    if (phase === 'heart') {
-      setPhase('pulsing');
+  const bloom = () => {
+    if (phase !== 'resting') return;
+    if (reducedMotion.current) {
+      setPhase('bloomed');
       return;
     }
-
-    if (phase === 'bloomed') {
-      setPhase('resetting');
-    }
+    setPhase('blooming');
+    timer.current = window.setTimeout(() => setPhase('bloomed'), 6900);
   };
 
-  const isBloomed = phase === 'bloomed';
-  const isTransforming = phase === 'blooming';
+  const isBlooming = phase === 'blooming' || phase === 'bloomed';
 
   return (
-    <main className={'experience experience--' + phase}>
-      <div className="atmosphere" aria-hidden="true">
-        <span className="atmosphere__glow atmosphere__glow--one" />
-        <span className="atmosphere__glow atmosphere__glow--two" />
-        <span className="atmosphere__grain" />
-      </div>
+    <main className={`scene scene--${phase}`}>
+      <div className="ambient ambient--one" aria-hidden="true" />
+      <div className="ambient ambient--two" aria-hidden="true" />
+      <div className="ambient-grain" aria-hidden="true" />
+      <button
+        className="artwork"
+        type="button"
+        onClick={bloom}
+        disabled={phase !== 'resting'}
+        aria-label="Open the heart"
+      >
+        <svg className="botanical" viewBox="0 0 800 900" role="img" aria-label="A heart opening into a flower">
+          <defs>
+            <linearGradient id="heart-gradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#ffaaa9" />
+              <stop offset=".48" stopColor="#e86e83" />
+              <stop offset="1" stopColor="#a93e62" />
+            </linearGradient>
+            <linearGradient id="petal-outer" x1=".12" y1="0" x2=".88" y2="1">
+              <stop offset="0" stopColor="#fff0e9" />
+              <stop offset=".24" stopColor="#ffc1c1" />
+              <stop offset=".68" stopColor="#e9819a" />
+              <stop offset="1" stopColor="#b94f78" />
+            </linearGradient>
+            <linearGradient id="petal-mid" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#fff5e9" />
+              <stop offset=".35" stopColor="#f7a5b0" />
+              <stop offset="1" stopColor="#c9577d" />
+            </linearGradient>
+            <linearGradient id="petal-inner" x1="0" y1="0" x2=".8" y2="1">
+              <stop offset="0" stopColor="#fff4df" />
+              <stop offset=".5" stopColor="#f6b2a8" />
+              <stop offset="1" stopColor="#d66d83" />
+            </linearGradient>
+            <linearGradient id="stem-gradient" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#526e55" />
+              <stop offset=".5" stopColor="#91a879" />
+              <stop offset="1" stopColor="#49694f" />
+            </linearGradient>
+            <radialGradient id="center-gradient" cx=".34" cy=".26" r=".8">
+              <stop offset="0" stopColor="#fff5c9" />
+              <stop offset=".42" stopColor="#f8ce7c" />
+              <stop offset="1" stopColor="#c77c3f" />
+            </radialGradient>
+            <radialGradient id="halo-gradient">
+              <stop offset="0" stopColor="#fff0d8" stopOpacity=".82" />
+              <stop offset=".48" stopColor="#f4b7b1" stopOpacity=".22" />
+              <stop offset="1" stopColor="#f4b7b1" stopOpacity="0" />
+            </radialGradient>
+            <filter id="petal-shadow" x="-60%" y="-60%" width="220%" height="240%">
+              <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blur" />
+              <feOffset dy="9" result="offset" />
+              <feColorMatrix in="offset" type="matrix" values="0 0 0 0 .36 0 0 0 0 .12 0 0 0 0 .22 0 0 0 .24 0" />
+              <feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+            <filter id="soft-glow" x="-100%" y="-100%" width="300%" height="300%">
+              <feGaussianBlur stdDeviation="15" />
+            </filter>
+          </defs>
 
-      <section className="moment" aria-label="Heart to flower experience">
-        <div className="moment__intro">
-          <span className="moment__eyebrow">A LITTLE MOMENT</span>
-          <h1>{isBloomed ? 'Let lovely things grow.' : 'Something lovely awaits.'}</h1>
-        </div>
-
-        <button
-          className={'bloom-button bloom-button--' + phase}
-          type="button"
-          onClick={handleBloom}
-          disabled={phase === 'pulsing' || isTransforming || phase === 'resetting'}
-          aria-label={
-            isBloomed
-              ? 'Start the heart to flower animation again'
-              : 'Tap the heart to make it bloom'
-          }
-        >
-          <svg
-            className="bloom-art"
-            viewBox="0 0 480 560"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id="heartFill" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#f18a88" />
-                <stop offset="55%" stopColor="#df646d" />
-                <stop offset="100%" stopColor="#be4e61" />
-              </linearGradient>
-              <linearGradient id="petalFill" x1="0.15" y1="0" x2="0.85" y2="1">
-                <stop offset="0%" stopColor="#f7a4a0" />
-                <stop offset="48%" stopColor="#ed8589" />
-                <stop offset="100%" stopColor="#d86676" />
-              </linearGradient>
-              <linearGradient id="stemFill" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="#78906f" />
-                <stop offset="100%" stopColor="#9aaa7d" />
-              </linearGradient>
-              <radialGradient id="flowerCenter" cx="36%" cy="28%" r="75%">
-                <stop offset="0%" stopColor="#fff0b6" />
-                <stop offset="100%" stopColor="#d99b53" />
-              </radialGradient>
-            </defs>
-
-            <g className="flower-stem" aria-hidden="true">
-              <path
-                className="flower-stem__main"
-                d="M240 340 C236 388 247 452 240 526"
-              />
-              <path
-                className="flower-stem__leaf flower-stem__leaf--left"
-                d="M240 456 C207 419 161 420 151 444 C145 477 194 495 240 456Z"
-              />
-              <path
-                className="flower-stem__leaf flower-stem__leaf--right"
-                d="M241 486 C266 446 315 442 330 464 C338 493 285 519 241 486Z"
-              />
-              <path
-                className="flower-stem__leaf-vein flower-stem__leaf-vein--left"
-                d="M160 444 C190 449 217 453 237 458"
-              />
-              <path
-                className="flower-stem__leaf-vein flower-stem__leaf-vein--right"
-                d="M323 466 C293 475 265 480 243 487"
-              />
+          <ellipse className="bloom-halo" cx="400" cy="330" rx="285" ry="270" fill="url(#halo-gradient)" />
+          <g className="stem">
+            <path className="stem__line" d="M 400 350 C 394 480 422 626 400 824" />
+            <path className="stem__shine" d="M 397 382 C 394 500 412 620 396 798" />
+            <g className="leaf leaf--left">
+              <path d="M 404 624 C 329 545 235 548 214 601 C 225 671 330 687 404 624 Z" />
+              <path className="leaf__vein" d="M 228 602 C 292 609 351 617 400 627" />
+              <path className="leaf__branch" d="M 294 612 L 278 581 M 335 620 L 326 589" />
             </g>
-
-            <g className="flower-head">
-              <path className="flower-head__shape" d={shapePath} fill="url(#petalFill)" />
-              <g className="flower-head__details" aria-hidden="true">
-                {VEINS.map(({ id, angle }) => (
-                  <path
-                    key={id}
-                    className="flower-vein"
-                    d="M240 244 C240 218 240 184 240 137"
-                    transform={'rotate(' + angle + ' 240 244)'}
-                  />
-                ))}
-                <circle className="flower-center__shadow" cx="240" cy="248" r="30" />
-                <circle className="flower-center" cx="240" cy="244" r="25" />
-                <circle className="flower-center__highlight" cx="232" cy="235" r="6" />
-                {Array.from({ length: 9 }, (_, index) => {
-                  const angle = (index / 9) * Math.PI * 2;
-                  return (
-                    <circle
-                      key={index}
-                      className="flower-center__seed"
-                      cx={240 + Math.cos(angle) * 13}
-                      cy={244 + Math.sin(angle) * 13}
-                      r="1.7"
-                    />
-                  );
-                })}
-              </g>
+            <g className="leaf leaf--right">
+              <path d="M 400 718 C 466 637 567 639 589 690 C 576 758 474 780 400 718 Z" />
+              <path className="leaf__vein" d="M 578 690 C 516 702 454 710 404 720" />
+              <path className="leaf__branch" d="M 512 703 L 530 673 M 469 713 L 480 681" />
             </g>
+            <path className="sepal" d="M 400 350 C 355 319 333 292 337 266 C 371 280 392 306 400 350 C 408 306 429 280 463 266 C 467 292 445 319 400 350Z" />
+          </g>
 
-            {phase === 'blooming' && (
-              <g className="bloom-particles" aria-hidden="true">
-                {PARTICLES.map((particle) => (
-                  <circle
-                    key={particle.id}
-                    cx={particle.x}
-                    cy={particle.y}
-                    r={particle.radius}
-                    style={{
-                      '--dx': particle.dx + 'px',
-                      '--dy': particle.dy + 'px',
-                      animationDelay: particle.delay,
-                    }}
-                  />
-                ))}
-              </g>
-            )}
-          </svg>
-        </button>
+          <g className="flower flower--outer" filter="url(#petal-shadow)">
+            {OUTER_PETALS.map((index) => <Petal key={index} index={index} count={OUTER_PETALS.length} ring="outer" className="petal--outer" />)}
+          </g>
+          <g className="flower flower--mid">
+            {MID_PETALS.map((index) => <Petal key={index} index={index} count={MID_PETALS.length} ring="mid" className="petal--mid" />)}
+          </g>
+          <g className="flower flower--inner">
+            {INNER_PETALS.map((index) => <Petal key={index} index={index} count={INNER_PETALS.length} ring="inner" className="petal--inner" />)}
+          </g>
 
-        <div className="moment__footer" aria-live="polite">
-          <span className="moment__instruction">
-            {isBloomed ? 'TAP TO WATCH IT BLOOM AGAIN' : 'TAP THE HEART TO BLOOM'}
-          </span>
-          <span className="moment__ornament" aria-hidden="true">
-            <span />
-            <i />
-            <span />
-          </span>
-        </div>
-      </section>
+          <g className="heart-bud">
+            <Heart />
+          </g>
 
-      <div className="page-note" aria-hidden="true">
-        MADE WITH A LITTLE LOVE
-      </div>
+          <g className="flower-core" transform="translate(400 326)">
+            <circle className="core-shadow" cy="7" r="67" />
+            <circle className="core-base" r="61" fill="url(#center-gradient)" />
+            <circle className="core-rim" r="54" />
+            {Array.from({ length: 52 }, (_, i) => {
+              const angle = i * 2.399;
+              const radius = 12 + (i % 7) * 5.2;
+              return <circle key={i} className="seed" cx={Math.cos(angle) * radius} cy={Math.sin(angle) * radius} r={i % 4 === 0 ? 3.1 : 2.1} />;
+            })}
+            {Array.from({ length: 18 }, (_, i) => {
+              const angle = (i / 18) * Math.PI * 2;
+              const x = Math.cos(angle) * 46;
+              const y = Math.sin(angle) * 46;
+              return (
+                <g key={i} className="stamen" style={{ '--stamen-delay': `${3.25 + (i % 9) * .07}s` }}>
+                  <path d={`M 0 0 Q ${x * .45} ${y * .45 - 13} ${x} ${y}`} />
+                  <circle cx={x} cy={y} r="5.2" />
+                </g>
+              );
+            })}
+            <circle className="core-glint" cx="-19" cy="-23" r="10" />
+          </g>
+
+          <g className="pollen" aria-hidden="true">
+            {POLLEN.map((p, i) => (
+              <circle key={i} cx={p.x} cy={p.y} r={p.radius} style={{ '--dx': `${p.dx}px`, '--dy': `${p.dy}px`, '--delay': `${p.delay}s` }} />
+            ))}
+          </g>
+          <g className="fireflies" aria-hidden="true">
+            {Array.from({ length: 16 }, (_, i) => (
+              <circle key={i} cx={400 + Math.cos(i * 2.4) * (180 + (i % 4) * 30)} cy={326 + Math.sin(i * 2.4) * (160 + (i % 3) * 24)} r={i % 3 === 0 ? 3 : 1.8} style={{ '--float-delay': `${i * -.37}s` }} />
+            ))}
+          </g>
+        </svg>
+      </button>
+      <div className="signature">From Faria</div>
     </main>
   );
 }
