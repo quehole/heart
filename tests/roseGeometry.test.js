@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  ROSE_RINGS,
+  createPetalGeometry,
+  getPetalAngle,
+} from '../src/lib/roseGeometry.js';
+
+test('rose uses four progressively smaller overlapping whorls', () => {
+  assert.deepEqual(
+    Object.fromEntries(Object.entries(ROSE_RINGS).map(([name, ring]) => [name, ring.angles.length])),
+    { outer: 15, middle: 12, inner: 9, core: 6 },
+  );
+  assert.ok(ROSE_RINGS.outer.width > ROSE_RINGS.middle.width);
+  assert.ok(ROSE_RINGS.middle.width > ROSE_RINGS.inner.width);
+  assert.ok(ROSE_RINGS.inner.width > ROSE_RINGS.core.width);
+  assert.ok(ROSE_RINGS.outer.length > ROSE_RINGS.middle.length);
+  assert.ok(ROSE_RINGS.middle.length > ROSE_RINGS.inner.length);
+  assert.ok(ROSE_RINGS.inner.length > ROSE_RINGS.core.length);
+});
+
+test('each whorl paints rear petals before the front petals', () => {
+  for (const [name, ring] of Object.entries(ROSE_RINGS)) {
+    const ordered = ring.angles.map((_, index) => getPetalAngle(name, index));
+    const depth = ordered.map((angle) => Math.sin((angle * Math.PI) / 180));
+    for (let i = 1; i < depth.length; i += 1) {
+      assert.ok(depth[i] >= depth[i - 1] - 1e-10, `${name} whorl is not depth ordered`);
+    }
+  }
+});
+
+test('generated petal surfaces are closed, finite SVG paths', () => {
+  for (const ring of Object.values(ROSE_RINGS)) {
+    const geometry = createPetalGeometry(ring.width, ring.length, 0);
+    for (const path of Object.values(geometry)) {
+      assert.match(path, /^M /);
+      if (path === geometry.surface || path === geometry.shade) {
+        assert.ok(path.endsWith('Z'));
+      }
+      assert.doesNotMatch(path, /NaN|Infinity|undefined/);
+    }
+  }
+});
+
+test('individual petal variation changes the outline without invalid geometry', () => {
+  const base = createPetalGeometry(106, 126, 0);
+  const varied = createPetalGeometry(109, 129, 2);
+  assert.notEqual(base.surface, varied.surface);
+  assert.notEqual(base.rim, varied.rim);
+  assert.doesNotMatch(varied.surface, /NaN|Infinity/);
+});
+
+test('unknown petal coordinates are rejected', () => {
+  assert.throws(() => getPetalAngle('missing', 0), RangeError);
+  assert.throws(() => getPetalAngle('outer', -1), RangeError);
+  assert.throws(() => getPetalAngle('outer', 999), RangeError);
+});
