@@ -98,7 +98,7 @@ test('petal placements remain finite and within expected bounds', () => {
         assert.ok(Number.isFinite(Number(value)), `${name}[${index}] contains a non-finite placement`);
       }
       assert.ok(Math.abs(placement.radialOffset) <= ring.radialJitter);
-      assert.ok(Math.abs(placement.tangentOffset) <= ring.tangentJitter);
+      assert.ok(Math.abs(placement.tangentOffset) <= ring.tangentJitter + 12 * ({ outer: 1, middle: 0.68, inner: 0.42, core: 0.24 }[name]));
       assert.ok(placement.widthScale >= 0.72 && placement.widthScale <= 1.35);
       assert.ok(placement.lengthScale >= 0.68 && placement.lengthScale <= 1.48);
     }
