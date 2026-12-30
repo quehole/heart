@@ -9,30 +9,49 @@ const POLLEN = Array.from({ length: 24 }, (_, i) => ({
 
 function Petal({ index, ring }) {
   const layout = ROSE_RINGS[ring];
+  const seed = layout.seed + index * 7;
   const angle = getPetalAngle(ring, index);
-  const widthVariation = 1 + ((((index*7)%7)-3)*.035);
-  const lengthVariation = 1 + ((((index*5)%5)-2)*.026);
-  const radialVariation = ((index*3)%5-2)*1.65;
-  const twist = layout.twist + (((index*3)%7)-3)*3.2;
-  const delay = layout.delay + ((index*7)%layout.angles.length)*layout.stagger;
-  const sway = (((index*11)%7)-3)*.085;
-  const geo = createPetalGeometry(layout.width*widthVariation,layout.length*lengthVariation,(index%5)-2);
+  const widthVariation = 1 + Math.sin(seed * 1.7) * 0.065;
+  const lengthVariation = 1 + Math.cos(seed * 1.31) * 0.045;
+  const radialVariation = Math.sin(seed * 0.83) * 2.4;
+  const twist = layout.twist + Math.sin(seed * 2.11) * 6;
+  const delay = layout.delay + ((index * 7) % layout.angles.length) * layout.stagger;
+  const sway = Math.sin(seed * 0.97) * 0.12;
+  const geometry = createPetalGeometry(
+    layout.width * widthVariation,
+    layout.length * lengthVariation,
+    seed,
+  );
+
   return (
-    <g className={`rose-petal rose-petal--${ring}`} transform={`translate(400 326) rotate(${angle}) translate(0 ${-(layout.radius+radialVariation)}) rotate(${twist})`}>
-      <g className="rose-petal__motion" style={{
-        '--delay': `${delay}s`, '--duration': `${layout.duration+(index%3)*.12}s`,
-        '--twist': `${twist}deg`, '--twist-reverse': `${-twist*.72}deg`,
-        '--twist-soft': `${twist*.32}deg`, '--twist-settle': `${-twist*.064}deg`,
-        '--sway': `${sway}deg`, '--settle-delay': `${delay*.1}s`,
+    <g
+      className={`rose-petal rose-petal--${ring}`}
+      transform={`translate(400 326) rotate(${angle}) translate(0 ${-(layout.radius + radialVariation)}) rotate(${twist})`}
+    >
+      <g className="rose-petal__settle" style={{
+        '--sway': `${sway}deg`,
+        '--settle-delay': `${(seed % 17) * 0.19}s`,
       }}>
-        <path className="rose-petal__surface" d={geo.surface} />
-        <path className="rose-petal__light" d={geo.surface} />
-        <path className="rose-petal__shade" d={geo.shade} />
-        <path className="rose-petal__texture" d={geo.surface} />
-        <path className="rose-petal__rim" d={geo.rim} />
-        <path className="rose-petal__ridge" d={geo.ridge} />
-        <path className="rose-petal__wrinkle rose-petal__wrinkle--a" d={geo.wrinkleA} />
-        <path className="rose-petal__wrinkle rose-petal__wrinkle--b" d={geo.wrinkleB} />
+        <g className="rose-petal__motion" style={{
+          '--delay': `${delay}s`,
+          '--duration': `${layout.duration + (index % 3) * 0.14}s`,
+          '--twist': `${twist}deg`,
+          '--twist-reverse': `${-twist * 0.72}deg`,
+          '--twist-soft': `${twist * 0.32}deg`,
+          '--twist-settle': `${-twist * 0.064}deg`,
+        }}>
+          <path className="rose-petal__surface" d={geometry.surface} />
+          <path className="rose-petal__light" d={geometry.surface} />
+          <path className="rose-petal__lower-fold" d={geometry.lowerFold} />
+          <path className="rose-petal__texture" d={geometry.surface} />
+          <path className="rose-petal__curl" d={geometry.curledLip} />
+          <path className="rose-petal__rim" d={geometry.rim} />
+          <path className="rose-petal__ridge" d={geometry.centralRidge} />
+          <path className="rose-petal__vein" d={geometry.fineVeinLeft} />
+          <path className="rose-petal__vein" d={geometry.fineVeinRight} />
+          <path className="rose-petal__wrinkle rose-petal__wrinkle--a" d={geometry.wrinkleA} />
+          <path className="rose-petal__wrinkle rose-petal__wrinkle--b" d={geometry.wrinkleB} />
+        </g>
       </g>
     </g>
   );
@@ -54,12 +73,14 @@ function RoseCentre() {
   return (
     <g transform="translate(400 326)">
       <g className="rose-centre">
-        <ellipse className="rose-centre__occlusion" cx="0" cy="4" rx="36" ry="31" />
-        <path className="rose-centre__back-fold" d="M -30 17 C -48 -7 -30 -42 -4 -50 C 21 -58 45 -41 47 -17 C 50 8 27 30 5 26 C 26 15 30 -3 18 -15 C 4 -30 -18 -19 -17 -1 C -16 7 -10 13 -3 14 C -16 25 -25 24 -30 17 Z" />
-        <path className="rose-centre__cup" d="M -5 34 C -28 22 -40 -2 -29 -24 C -19 -46 8 -56 29 -42 C 49 -29 52 -1 34 17 C 19 31 -4 28 -14 12 C -22 -2 -13 -19 2 -22 C 17 -25 28 -12 24 1 C 21 13 8 18 -1 11 C -9 5 -8 -5 0 -9 C 7 -13 15 -7 13 0 C 27 -6 26 -25 12 -32 C -5 -40 -25 -28 -24 -10 C -23 5 -14 18 -5 34 Z" />
-        <path className="rose-centre__curl" d="M -4 -27 C 8 -43 28 -38 35 -24 C 42 -10 32 5 20 8 C 11 10 5 3 9 -4 C 12 -10 21 -9 22 -3 C 29 -15 17 -26 5 -20" />
-        <path className="rose-centre__glint" d="M -19 -30 C -10 -46 10 -48 24 -36" />
-        <path className="rose-centre__front-shadow" d="M -28 17 C -12 32 14 33 30 16" />
+        <ellipse className="rose-centre__occlusion" cx="0" cy="4" rx="39" ry="32" />
+        <path className="rose-centre__rear-petal" d="M -29 24 C -51 5 -45 -29 -20 -48 C 2 -64 31 -56 43 -34 C 55 -11 42 15 22 27 C 36 4 28 -18 12 -24 C -8 -31 -26 -15 -23 4 C -21 14 -15 20 -7 24 Z" />
+        <path className="rose-centre__left-fold" d="M -6 34 C -30 25 -42 3 -34 -20 C -28 -40 -10 -52 10 -48 C -8 -38 -16 -19 -8 -2 C -2 11 12 18 25 12 C 13 31 3 37 -6 34 Z" />
+        <path className="rose-centre__cup" d="M -5 34 C -25 26 -36 6 -31 -14 C -26 -35 -8 -49 12 -46 C 31 -44 43 -26 39 -8 C 36 8 22 20 7 18 C -5 17 -14 8 -12 -3 C -10 -14 3 -21 14 -15 C 22 -10 22 0 16 5 C 31 0 31 -19 19 -29 C 5 -40 -15 -32 -19 -15 C -23 1 -15 17 -5 34 Z" />
+        <path className="rose-centre__rolled-edge" d="M -13 -32 C -3 -53 20 -58 36 -42 C 49 -28 44 -7 31 3 C 22 11 10 7 10 -2 C 10 -10 19 -14 24 -8 C 31 -19 21 -32 9 -30 C 1 -29 -6 -23 -8 -16" />
+        <path className="rose-centre__inner-shadow" d="M -8 -15 C -2 -29 15 -32 23 -20 C 31 -7 20 6 9 4 C 2 3 -1 -4 4 -9 C 8 -12 13 -10 14 -6" />
+        <path className="rose-centre__glint" d="M -24 -28 C -16 -46 3 -53 19 -44" />
+        <path className="rose-centre__front-shadow" d="M -31 17 C -13 35 14 36 32 17" />
       </g>
     </g>
   );
@@ -231,7 +252,6 @@ export default function App() {
           </g></g>
 
           <RoseCentre />
-          <image className="rose-photo" href={`${import.meta.env.BASE_URL}rose-head.webp`} x="230" y="156" width="340" height="340" preserveAspectRatio="xMidYMid meet" />
 
           <g className="pollen" aria-hidden="true">
             {POLLEN.map((p, i) => (

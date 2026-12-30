@@ -22,7 +22,7 @@ test('rose uses four progressively smaller overlapping whorls', () => {
 test('each whorl paints rear petals before the front petals', () => {
   for (const [name, ring] of Object.entries(ROSE_RINGS)) {
     const ordered = ring.angles.map((_, index) => getPetalAngle(name, index));
-    const depth = ordered.map((angle) => Math.sin((angle * Math.PI) / 180));
+    const depth = ordered.map((angle) => -Math.cos((angle * Math.PI) / 180));
     for (let i = 1; i < depth.length; i += 1) {
       assert.ok(depth[i] >= depth[i - 1] - 1e-10, `${name} whorl is not depth ordered`);
     }
@@ -34,7 +34,7 @@ test('generated petal surfaces are closed, finite SVG paths', () => {
     const geometry = createPetalGeometry(ring.width, ring.length, 0);
     for (const path of Object.values(geometry)) {
       assert.match(path, /^M /);
-      if (path === geometry.surface || path === geometry.shade) {
+      if (path === geometry.surface || path === geometry.lowerFold) {
         assert.ok(path.endsWith('Z'));
       }
       assert.doesNotMatch(path, /NaN|Infinity|undefined/);
@@ -47,6 +47,8 @@ test('individual petal variation changes the outline without invalid geometry', 
   const varied = createPetalGeometry(109, 129, 2);
   assert.notEqual(base.surface, varied.surface);
   assert.notEqual(base.rim, varied.rim);
+  assert.notEqual(base.lowerFold, varied.lowerFold);
+  assert.notEqual(base.curledLip, varied.curledLip);
   assert.doesNotMatch(varied.surface, /NaN|Infinity/);
 });
 
@@ -54,4 +56,12 @@ test('unknown petal coordinates are rejected', () => {
   assert.throws(() => getPetalAngle('missing', 0), RangeError);
   assert.throws(() => getPetalAngle('outer', -1), RangeError);
   assert.throws(() => getPetalAngle('outer', 999), RangeError);
+});
+
+test('each petal exposes its own curved lip, ridge, veins and wrinkles', () => {
+  const geometry = createPetalGeometry(112, 132, 19);
+  for (const key of ['curledLip', 'centralRidge', 'fineVeinLeft', 'fineVeinRight', 'wrinkleA', 'wrinkleB']) {
+    assert.match(geometry[key], /^M /, `${key} path is missing`);
+    assert.doesNotMatch(geometry[key], /NaN|Infinity|undefined/);
+  }
 });
