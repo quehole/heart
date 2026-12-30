@@ -1,37 +1,58 @@
 import { useEffect, useRef, useState } from 'react';
 
-const OUTER_PETALS = Array.from({ length: 9 }, (_, i) => i);
-const MID_PETALS = Array.from({ length: 7 }, (_, i) => i);
-const INNER_PETALS = Array.from({ length: 8 }, (_, i) => i);
-const POLLEN = Array.from({ length: 34 }, (_, i) => ({
-  x: 400 + Math.cos(i * 2.399) * (105 + (i % 5) * 13),
-  y: 326 + Math.sin(i * 2.399) * (105 + (i % 5) * 13),
-  dx: Math.cos(i * 2.399) * (35 + (i % 4) * 12),
-  dy: Math.sin(i * 2.399) * (42 + (i % 3) * 15) - 18,
-  delay: 2.1 + (i % 11) * 0.13,
-  radius: 1.2 + (i % 3) * 0.65,
+const ROSE_RINGS = {
+  outer: {
+    radius: 43,
+    angles: [-91, -61, -29, 3, 35, 67, 99, 132, 164, 196, 229, 262, 294, 327],
+    delay: 3.82,
+    stagger: 0.085,
+  },
+  mid: {
+    radius: 29,
+    angles: [-112, -68, -22, 24, 70, 116, 162, 208, 254, 302],
+    delay: 3.02,
+    stagger: 0.105,
+  },
+  inner: {
+    radius: 12,
+    angles: [-96, -28, 43, 112, 181, 250, 319],
+    delay: 2.24,
+    stagger: 0.13,
+  },
+};
+
+const PETAL_PATH = 'M 0 27 C -17 20 -44 4 -61 -24 C -81 -57 -69 -92 -45 -109 C -25 -124 5 -112 13 -89 C 23 -114 51 -118 69 -98 C 92 -72 77 -34 51 -8 C 31 12 10 29 0 27 Z';
+const PETAL_SHADE_PATH = 'M -61 -24 C -42 4 -18 21 0 27 C 12 31 37 11 51 -8 C 40 17 16 38 -5 35 C -34 25 -61 2 -69 -22 Z';
+const PETAL_RIM_PATH = 'M -45 -107 C -24 -124 5 -112 13 -89 C 23 -114 51 -118 68 -98';
+const PETAL_FOLD_PATH = 'M -34 -57 C -14 -34 13 -35 29 -61';
+
+const POLLEN = Array.from({ length: 30 }, (_, i) => ({
+  x: 400 + Math.cos(i * 2.399) * (92 + (i % 5) * 12),
+  y: 326 + Math.sin(i * 2.399) * (88 + (i % 5) * 12),
+  dx: Math.cos(i * 2.399) * (30 + (i % 4) * 11),
+  dy: Math.sin(i * 2.399) * (36 + (i % 3) * 13) - 15,
+  delay: 4.6 + (i % 9) * 0.16,
+  radius: 1.1 + (i % 3) * 0.6,
 }));
 
-function Petal({ index, count, ring, className }) {
-  const angle = (index / count) * 360 + (ring === 'mid' ? 18 : ring === 'inner' ? 22 : 0);
-  const delay = ring === 'outer'
-    ? 1.05 + (index % 4) * 0.105
-    : ring === 'mid'
-      ? 2.0 + (index % 5) * 0.09
-      : 2.78 + (index % 4) * 0.075;
+function Petal({ index, ring }) {
+  const layout = ROSE_RINGS[ring];
+  const variation = 1 + (((index * 7) % 5) - 2) * 0.026;
+  const radius = layout.radius + ((index % 3) - 1) * 2.5;
+  const angle = layout.angles[index];
+  const delay = layout.delay + (index % 5) * layout.stagger;
+  const twist = ((index % 3) - 1) * 8;
 
   return (
-    <g className={`petal ${className}`} transform={`translate(400 326) rotate(${angle})`}>
-      <g className="petal__motion" style={{ '--delay': `${delay}s` }}>
-        <path
-          className="petal__shape"
-          d="M 0 13 C -25 -2 -78 -25 -105 -67 C -134 -112 -111 -164 -73 -176 C -39 -187 -10 -161 0 -132 C 12 -164 43 -183 75 -166 C 113 -146 125 -99 99 -56 C 74 -17 25 3 0 13 Z"
-        />
-        <path
-          className="petal__inner-light"
-          d="M 0 0 C -27 -26 -73 -57 -78 -99 C -82 -130 -58 -150 -36 -140 C -17 -132 -7 -108 0 -91 C 9 -117 27 -143 50 -137 C 79 -129 82 -91 62 -61 C 43 -34 17 -12 0 0 Z"
-        />
-        
+    <g
+      className={`rose-petal rose-petal--${ring}`}
+      transform={`translate(400 326) rotate(${angle}) translate(0 ${-radius}) scale(${variation})`}
+    >
+      <g className="rose-petal__motion" style={{ '--delay': `${delay}s`, '--twist': `${twist}deg` }}>
+        <path className="rose-petal__surface" d={PETAL_PATH} />
+        <path className="rose-petal__shade" d={PETAL_SHADE_PATH} />
+        <path className="rose-petal__rim" d={PETAL_RIM_PATH} />
+        <path className="rose-petal__fold" d={PETAL_FOLD_PATH} />
       </g>
     </g>
   );
@@ -45,6 +66,17 @@ function Heart() {
         <path d="M -104 -127 C -94 -169 -48 -176 -24 -154" fill="none" stroke="#fff1e8" strokeWidth="9" strokeLinecap="round" opacity=".52" />
         <path d="M 0 88 C -44 48 -129 -18 -129 -103" fill="none" stroke="#a94361" strokeWidth="3" opacity=".22" />
       </g>
+    </g>
+  );
+}
+
+function RoseCentre() {
+  return (
+    <g className="rose-centre" transform="translate(400 326)">
+      <path className="rose-centre__shadow" d="M 0 29 C -28 12 -43 -21 -24 -47 C -8 -69 22 -67 39 -48 C 58 -26 48 9 23 22 C 10 29 -5 22 -9 12 C -14 -1 -3 -15 10 -13 C 20 -12 24 -1 17 6 C 33 -2 29 -27 11 -35 C -9 -44 -29 -26 -25 -5 C -23 9 -12 22 0 29 Z" />
+      <path className="rose-centre__outer" d="M 0 25 C -24 11 -34 -15 -21 -37 C -8 -58 20 -61 36 -42 C 52 -23 43 5 22 17 C 11 24 -3 18 -6 8 C -10 -2 -1 -13 10 -10 C 17 -8 18 0 13 4 C 28 0 25 -20 11 -27 C -5 -34 -21 -19 -19 -3 C -18 9 -9 18 0 25 Z" />
+      <path className="rose-centre__curl" d="M 1 17 C -12 8 -16 -7 -8 -18 C 0 -28 14 -29 21 -18 C 28 -8 22 5 13 9 C 7 12 1 8 2 2 C 3 -3 10 -5 12 -1" />
+      <path className="rose-centre__glint" d="M -22 -30 C -13 -48 10 -51 25 -37" />
     </g>
   );
 }
@@ -72,10 +104,8 @@ export default function App() {
       return;
     }
     setPhase('blooming');
-    timer.current = window.setTimeout(() => setPhase('bloomed'), 6900);
+    timer.current = window.setTimeout(() => setPhase('bloomed'), 7600);
   };
-
-  const isBlooming = phase === 'blooming' || phase === 'bloomed';
 
   return (
     <main className={`scene scene--${phase}`}>
@@ -89,56 +119,68 @@ export default function App() {
         disabled={phase !== 'resting'}
         aria-label="Open the heart"
       >
-        <svg className="botanical" viewBox="0 0 800 900" role="img" aria-label="A heart opening into a flower">
+        <svg className="botanical" viewBox="0 0 800 900" role="img" aria-label="A heart opening into a red rose">
           <defs>
             <linearGradient id="heart-gradient" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stopColor="#ffaaa9" />
               <stop offset=".48" stopColor="#e86e83" />
               <stop offset="1" stopColor="#a93e62" />
             </linearGradient>
-            <linearGradient id="petal-outer" x1=".12" y1="0" x2=".88" y2="1">
-              <stop offset="0" stopColor="#fff0e9" />
-              <stop offset=".24" stopColor="#ffc1c1" />
-              <stop offset=".68" stopColor="#e9819a" />
-              <stop offset="1" stopColor="#b94f78" />
+            <linearGradient id="rose-outer-gradient" x1=".08" y1="0" x2=".86" y2="1">
+              <stop offset="0" stopColor="#ff9b91" />
+              <stop offset=".2" stopColor="#ed394d" />
+              <stop offset=".56" stopColor="#c20d32" />
+              <stop offset=".84" stopColor="#850820" />
+              <stop offset="1" stopColor="#570519" />
             </linearGradient>
-            <linearGradient id="petal-mid" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor="#fff5e9" />
-              <stop offset=".35" stopColor="#f7a5b0" />
-              <stop offset="1" stopColor="#c9577d" />
+            <linearGradient id="rose-mid-gradient" x1=".12" y1="0" x2=".9" y2="1">
+              <stop offset="0" stopColor="#ffaaa0" />
+              <stop offset=".24" stopColor="#fa4c56" />
+              <stop offset=".62" stopColor="#d20c35" />
+              <stop offset="1" stopColor="#71051e" />
             </linearGradient>
-            <linearGradient id="petal-inner" x1="0" y1="0" x2=".8" y2="1">
-              <stop offset="0" stopColor="#fff4df" />
-              <stop offset=".5" stopColor="#f6b2a8" />
-              <stop offset="1" stopColor="#d66d83" />
+            <linearGradient id="rose-inner-gradient" x1=".12" y1="0" x2=".85" y2="1">
+              <stop offset="0" stopColor="#ff8a83" />
+              <stop offset=".3" stopColor="#eb253f" />
+              <stop offset=".72" stopColor="#a9062c" />
+              <stop offset="1" stopColor="#4c061d" />
+            </linearGradient>
+            <linearGradient id="rose-edge-gradient" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#ffd0c5" stopOpacity=".9" />
+              <stop offset=".45" stopColor="#ff9a91" stopOpacity=".48" />
+              <stop offset="1" stopColor="#ffb0a5" stopOpacity=".06" />
+            </linearGradient>
+            <linearGradient id="rose-fold-gradient" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#77051e" stopOpacity=".05" />
+              <stop offset="1" stopColor="#430316" stopOpacity=".7" />
             </linearGradient>
             <linearGradient id="stem-gradient" x1="0" y1="0" x2="1" y2="0">
               <stop offset="0" stopColor="#526e55" />
               <stop offset=".5" stopColor="#91a879" />
               <stop offset="1" stopColor="#49694f" />
             </linearGradient>
-            <radialGradient id="center-gradient" cx=".36" cy=".28" r=".8">
-              <stop offset="0" stopColor="#ff9b9d" />
-              <stop offset=".42" stopColor="#c51f43" />
-              <stop offset="1" stopColor="#650d2b" />
-            </radialGradient>
+            <linearGradient id="bud-gradient" x1=".15" y1="0" x2=".88" y2="1">
+              <stop offset="0" stopColor="#ff766e" />
+              <stop offset=".44" stopColor="#c90d32" />
+              <stop offset="1" stopColor="#60051d" />
+            </linearGradient>
             <radialGradient id="halo-gradient">
-              <stop offset="0" stopColor="#fff0d8" stopOpacity=".82" />
-              <stop offset=".48" stopColor="#f4b7b1" stopOpacity=".22" />
-              <stop offset="1" stopColor="#f4b7b1" stopOpacity="0" />
+              <stop offset="0" stopColor="#ffb4a9" stopOpacity=".48" />
+              <stop offset=".55" stopColor="#e95b63" stopOpacity=".13" />
+              <stop offset="1" stopColor="#e95b63" stopOpacity="0" />
             </radialGradient>
-            <filter id="petal-shadow" x="-60%" y="-60%" width="220%" height="240%">
-              <feGaussianBlur in="SourceAlpha" stdDeviation="8" result="blur" />
-              <feOffset dy="9" result="offset" />
-              <feColorMatrix in="offset" type="matrix" values="0 0 0 0 .36 0 0 0 0 .12 0 0 0 0 .22 0 0 0 .24 0" />
-              <feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge>
+            <filter id="rose-soft-shadow" x="-45%" y="-45%" width="190%" height="200%">
+              <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="blur" />
+              <feOffset dy="6" result="offset" />
+              <feColorMatrix in="offset" type="matrix" values="0 0 0 0 .22 0 0 0 0 .015 0 0 0 0 .055 0 0 0 .36 0" result="shadow" />
+              <feMerge><feMergeNode in="shadow" /><feMergeNode in="SourceGraphic" /></feMerge>
             </filter>
-            <filter id="soft-glow" x="-100%" y="-100%" width="300%" height="300%">
-              <feGaussianBlur stdDeviation="15" />
+            <filter id="rose-glow" x="-100%" y="-100%" width="300%" height="300%">
+              <feGaussianBlur stdDeviation="16" />
             </filter>
           </defs>
 
-          <ellipse className="bloom-halo" cx="400" cy="330" rx="235" ry="220" fill="url(#halo-gradient)" />
+          <ellipse className="bloom-halo" cx="400" cy="330" rx="245" ry="225" fill="url(#halo-gradient)" />
           <g className="stem">
             <path className="stem__line" d="M 400 350 C 394 480 422 626 400 824" />
             <path className="stem__shine" d="M 397 382 C 394 500 412 620 396 798" />
@@ -155,29 +197,26 @@ export default function App() {
             <path className="sepal" d="M 400 350 C 355 319 333 292 337 266 C 371 280 392 306 400 350 C 408 306 429 280 463 266 C 467 292 445 319 400 350Z" />
           </g>
 
-          <g className="flower flower--outer" filter="url(#petal-shadow)">
-            {OUTER_PETALS.map((index) => <Petal key={index} index={index} count={OUTER_PETALS.length} ring="outer" className="petal--outer" />)}
+          <g className="rose-layer rose-layer--outer" filter="url(#rose-soft-shadow)">
+            {ROSE_RINGS.outer.angles.map((_, index) => <Petal key={index} index={index} ring="outer" />)}
           </g>
-          <g className="flower flower--mid">
-            {MID_PETALS.map((index) => <Petal key={index} index={index} count={MID_PETALS.length} ring="mid" className="petal--mid" />)}
+          <g className="rose-layer rose-layer--mid">
+            {ROSE_RINGS.mid.angles.map((_, index) => <Petal key={index} index={index} ring="mid" />)}
           </g>
-          <g className="flower flower--inner">
-            {INNER_PETALS.map((index) => <Petal key={index} index={index} count={INNER_PETALS.length} ring="inner" className="petal--inner" />)}
-          </g>
-
-          <g className="heart-bud">
-            <Heart />
+          <g className="rose-layer rose-layer--inner">
+            {ROSE_RINGS.inner.angles.map((_, index) => <Petal key={index} index={index} ring="inner" />)}
           </g>
 
-          <g transform="translate(400 326)">
-            <g className="flower-core">
-            <circle className="core-shadow" cy="6" r="48" />
-            <circle className="core-base" r="44" fill="url(#center-gradient)" />
-            <path className="rose-fold rose-fold--outer" d="M -35 8 C -52 -17 -37 -48 -10 -54 C 20 -61 48 -39 43 -11 C 39 13 17 29 -4 24 C 16 18 25 2 17 -12 C 10 -24 -8 -25 -17 -14 C -24 -5 -19 8 -9 11 C -18 20 -31 18 -35 8 Z" />
-            <path className="rose-fold rose-fold--inner" d="M -18 5 C -29 -10 -20 -29 -3 -32 C 15 -35 29 -20 23 -5 C 19 7 8 14 -2 10 C 8 7 12 -1 7 -8 C 2 -14 -8 -13 -11 -6 C -13 -1 -9 4 -5 4 C -9 10 -15 10 -18 5 Z" />
-            <path className="rose-highlight" d="M -38 -24 C -24 -48 8 -50 26 -35" />
-            </g>
+          <g className="heart-bud"><Heart /></g>
+
+          <g className="closed-rosebud" transform="translate(400 326)">
+            <path className="closed-rosebud__shape" d="M 0 46 C -35 27 -46 -8 -27 -43 C -15 -66 8 -77 0 -99 C 34 -77 55 -40 45 -5 C 39 21 19 40 0 46 Z" />
+            <path className="closed-rosebud__fold" d="M -20 -18 C -15 -48 12 -61 29 -37 C 42 -18 28 8 9 12 C 24 -4 13 -24 -3 -22 C -12 -21 -19 -11 -20 -18 Z" />
+            <path className="closed-rosebud__shine" d="M -15 -46 C -7 -64 12 -70 23 -57" />
+            <path className="closed-rosebud__sepal" d="M -25 27 C -15 17 -8 21 0 46 C 8 21 15 17 25 27 C 18 43 7 52 0 54 C -7 52 -18 43 -25 27 Z" />
           </g>
+
+          <RoseCentre />
 
           <g className="pollen" aria-hidden="true">
             {POLLEN.map((p, i) => (
@@ -185,8 +224,8 @@ export default function App() {
             ))}
           </g>
           <g className="fireflies" aria-hidden="true">
-            {Array.from({ length: 16 }, (_, i) => (
-              <circle key={i} cx={400 + Math.cos(i * 2.4) * (180 + (i % 4) * 30)} cy={326 + Math.sin(i * 2.4) * (160 + (i % 3) * 24)} r={i % 3 === 0 ? 3 : 1.8} style={{ '--float-delay': `${i * -.37}s` }} />
+            {Array.from({ length: 14 }, (_, i) => (
+              <circle key={i} cx={400 + Math.cos(i * 2.4) * (170 + (i % 4) * 24)} cy={326 + Math.sin(i * 2.4) * (150 + (i % 3) * 22)} r={i % 3 === 0 ? 2.8 : 1.7} style={{ '--float-delay': `${i * -.41}s` }} />
             ))}
           </g>
         </svg>
