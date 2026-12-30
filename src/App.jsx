@@ -22,7 +22,8 @@ function Petal({ index, ring }) {
       <g className="rose-petal__motion" style={{
         '--delay': `${delay}s`, '--duration': `${layout.duration+(index%3)*.12}s`,
         '--twist': `${twist}deg`, '--twist-reverse': `${-twist*.72}deg`,
-        '--twist-soft': `${twist*.32}deg`, '--sway': `${sway}deg`,
+        '--twist-soft': `${twist*.32}deg`, '--twist-settle': `${-twist*.064}deg`,
+        '--sway': `${sway}deg`, '--settle-delay': `${delay*.1}s`,
       }}>
         <path className="rose-petal__surface" d={geo.surface} />
         <path className="rose-petal__light" d={geo.surface} />
