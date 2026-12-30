@@ -231,6 +231,7 @@ export default function App() {
           </g></g>
 
           <RoseCentre />
+          <image className="rose-photo" href={`${import.meta.env.BASE_URL}rose-head.webp`} x="230" y="156" width="340" height="340" preserveAspectRatio="xMidYMid meet" />
 
           <g className="pollen" aria-hidden="true">
             {POLLEN.map((p, i) => (
