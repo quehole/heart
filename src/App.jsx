@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
-const OUTER_PETALS = Array.from({ length: 12 }, (_, i) => i);
-const MID_PETALS = Array.from({ length: 10 }, (_, i) => i);
+const OUTER_PETALS = Array.from({ length: 9 }, (_, i) => i);
+const MID_PETALS = Array.from({ length: 7 }, (_, i) => i);
 const INNER_PETALS = Array.from({ length: 8 }, (_, i) => i);
 const POLLEN = Array.from({ length: 34 }, (_, i) => ({
   x: 400 + Math.cos(i * 2.399) * (105 + (i % 5) * 13),
@@ -25,15 +25,13 @@ function Petal({ index, count, ring, className }) {
       <g className="petal__motion" style={{ '--delay': `${delay}s` }}>
         <path
           className="petal__shape"
-          d="M 0 14 C -25 -13 -101 -76 -105 -145 C -109 -201 -73 -239 -35 -235 C -10 -233 1 -214 8 -198 C 18 -239 56 -255 82 -229 C 119 -192 99 -126 76 -82 C 51 -35 19 -4 0 14 Z"
+          d="M 0 13 C -25 -2 -78 -25 -105 -67 C -134 -112 -111 -164 -73 -176 C -39 -187 -10 -161 0 -132 C 12 -164 43 -183 75 -166 C 113 -146 125 -99 99 -56 C 74 -17 25 3 0 13 Z"
         />
         <path
           className="petal__inner-light"
-          d="M 0 -8 C -22 -58 -55 -132 -43 -192 C -35 -222 -13 -244 0 -253 C 13 -244 35 -222 43 -192 C 55 -132 22 -58 0 -8 Z"
+          d="M 0 0 C -27 -26 -73 -57 -78 -99 C -82 -130 -58 -150 -36 -140 C -17 -132 -7 -108 0 -91 C 9 -117 27 -143 50 -137 C 79 -129 82 -91 62 -61 C 43 -34 17 -12 0 0 Z"
         />
-        <path className="petal__vein" d="M 0 0 C -4 -74 8 -160 0 -249" />
-        <path className="petal__vein petal__vein--side" d="M 0 -96 C -18 -127 -35 -151 -48 -165" />
-        <path className="petal__vein petal__vein--side" d="M 0 -96 C 18 -127 35 -151 48 -165" />
+        
       </g>
     </g>
   );
@@ -140,7 +138,7 @@ export default function App() {
             </filter>
           </defs>
 
-          <ellipse className="bloom-halo" cx="400" cy="330" rx="285" ry="270" fill="url(#halo-gradient)" />
+          <ellipse className="bloom-halo" cx="400" cy="330" rx="235" ry="220" fill="url(#halo-gradient)" />
           <g className="stem">
             <path className="stem__line" d="M 400 350 C 394 480 422 626 400 824" />
             <path className="stem__shine" d="M 397 382 C 394 500 412 620 396 798" />
@@ -173,10 +171,10 @@ export default function App() {
 
           <g transform="translate(400 326)">
             <g className="flower-core">
-            <circle className="core-shadow" cy="7" r="68" />
-            <circle className="core-base" r="64" fill="url(#center-gradient)" />
-            <path className="rose-fold rose-fold--outer" d="M -48 12 C -67 -24 -34 -61 1 -58 C 42 -58 65 -24 54 11 C 45 43 5 59 -27 42 C -5 42 16 31 22 11 C 29 -13 10 -30 -9 -27 C -26 -24 -32 -5 -22 8 C -14 18 -1 18 6 9 C 1 29 -25 35 -39 23 Z" />
-            <path className="rose-fold rose-fold--inner" d="M -22 -1 C -31 -23 -9 -42 13 -34 C 34 -26 32 0 15 12 C 4 20 -9 15 -12 7 C -15 -2 -7 -10 2 -8 C 8 -7 9 0 5 4 C 22 -2 18 -22 2 -24 C -12 -26 -23 -15 -22 -1 Z" />
+            <circle className="core-shadow" cy="6" r="48" />
+            <circle className="core-base" r="44" fill="url(#center-gradient)" />
+            <path className="rose-fold rose-fold--outer" d="M -35 8 C -52 -17 -37 -48 -10 -54 C 20 -61 48 -39 43 -11 C 39 13 17 29 -4 24 C 16 18 25 2 17 -12 C 10 -24 -8 -25 -17 -14 C -24 -5 -19 8 -9 11 C -18 20 -31 18 -35 8 Z" />
+            <path className="rose-fold rose-fold--inner" d="M -18 5 C -29 -10 -20 -29 -3 -32 C 15 -35 29 -20 23 -5 C 19 7 8 14 -2 10 C 8 7 12 -1 7 -8 C 2 -14 -8 -13 -11 -6 C -13 -1 -9 4 -5 4 C -9 10 -15 10 -18 5 Z" />
             <path className="rose-highlight" d="M -38 -24 C -24 -48 8 -50 26 -35" />
             </g>
           </g>
