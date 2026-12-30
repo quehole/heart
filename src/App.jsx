@@ -25,7 +25,7 @@ function Petal({ index, count, ring, className }) {
       <g className="petal__motion" style={{ '--delay': `${delay}s` }}>
         <path
           className="petal__shape"
-          d="M 0 12 C -34 -28 -104 -105 -83 -185 C -69 -237 -21 -260 0 -276 C 21 -260 69 -237 83 -185 C 104 -105 34 -28 0 12 Z"
+          d="M 0 14 C -25 -13 -101 -76 -105 -145 C -109 -201 -73 -239 -35 -235 C -10 -233 1 -214 8 -198 C 18 -239 56 -255 82 -229 C 119 -192 99 -126 76 -82 C 51 -35 19 -4 0 14 Z"
         />
         <path
           className="petal__inner-light"
@@ -119,10 +119,10 @@ export default function App() {
               <stop offset=".5" stopColor="#91a879" />
               <stop offset="1" stopColor="#49694f" />
             </linearGradient>
-            <radialGradient id="center-gradient" cx=".34" cy=".26" r=".8">
-              <stop offset="0" stopColor="#fff5c9" />
-              <stop offset=".42" stopColor="#f8ce7c" />
-              <stop offset="1" stopColor="#c77c3f" />
+            <radialGradient id="center-gradient" cx=".36" cy=".28" r=".8">
+              <stop offset="0" stopColor="#ff9b9d" />
+              <stop offset=".42" stopColor="#c51f43" />
+              <stop offset="1" stopColor="#650d2b" />
             </radialGradient>
             <radialGradient id="halo-gradient">
               <stop offset="0" stopColor="#fff0d8" stopOpacity=".82" />
@@ -173,26 +173,11 @@ export default function App() {
 
           <g transform="translate(400 326)">
             <g className="flower-core">
-            <circle className="core-shadow" cy="7" r="67" />
-            <circle className="core-base" r="61" fill="url(#center-gradient)" />
-            <circle className="core-rim" r="54" />
-            {Array.from({ length: 52 }, (_, i) => {
-              const angle = i * 2.399;
-              const radius = 12 + (i % 7) * 5.2;
-              return <circle key={i} className="seed" cx={Math.cos(angle) * radius} cy={Math.sin(angle) * radius} r={i % 4 === 0 ? 3.1 : 2.1} />;
-            })}
-            {Array.from({ length: 18 }, (_, i) => {
-              const angle = (i / 18) * Math.PI * 2;
-              const x = Math.cos(angle) * 46;
-              const y = Math.sin(angle) * 46;
-              return (
-                <g key={i} className="stamen" style={{ '--stamen-delay': `${3.25 + (i % 9) * .07}s` }}>
-                  <path d={`M 0 0 Q ${x * .45} ${y * .45 - 13} ${x} ${y}`} />
-                  <circle cx={x} cy={y} r="5.2" />
-                </g>
-              );
-            })}
-            <circle className="core-glint" cx="-19" cy="-23" r="10" />
+            <circle className="core-shadow" cy="7" r="68" />
+            <circle className="core-base" r="64" fill="url(#center-gradient)" />
+            <path className="rose-fold rose-fold--outer" d="M -48 12 C -67 -24 -34 -61 1 -58 C 42 -58 65 -24 54 11 C 45 43 5 59 -27 42 C -5 42 16 31 22 11 C 29 -13 10 -30 -9 -27 C -26 -24 -32 -5 -22 8 C -14 18 -1 18 6 9 C 1 29 -25 35 -39 23 Z" />
+            <path className="rose-fold rose-fold--inner" d="M -22 -1 C -31 -23 -9 -42 13 -34 C 34 -26 32 0 15 12 C 4 20 -9 15 -12 7 C -15 -2 -7 -10 2 -8 C 8 -7 9 0 5 4 C 22 -2 18 -22 2 -24 C -12 -26 -23 -15 -22 -1 Z" />
+            <path className="rose-highlight" d="M -38 -24 C -24 -48 8 -50 26 -35" />
             </g>
           </g>
 
