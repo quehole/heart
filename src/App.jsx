@@ -2,29 +2,44 @@ import { useEffect, useRef, useState } from 'react';
 
 const ROSE_RINGS = {
   outer: {
-    radius: 43,
-    angles: [-91, -61, -29, 3, 35, 67, 99, 132, 164, 196, 229, 262, 294, 327],
+    radius: 39,
+    angles: [-92, -58, -24, 10, 44, 78, 112, 146, 180, 214, 248, 282, 316],
+    swirl: 24,
     delay: 3.82,
     stagger: 0.085,
   },
   mid: {
-    radius: 29,
-    angles: [-112, -68, -22, 24, 70, 116, 162, 208, 254, 302],
+    radius: 25,
+    angles: [-112, -66, -20, 26, 72, 118, 164, 210, 256],
+    swirl: 35,
     delay: 3.02,
     stagger: 0.105,
   },
   inner: {
-    radius: 12,
-    angles: [-96, -28, 43, 112, 181, 250, 319],
+    radius: 10,
+    angles: [-94, -22, 50, 122, 194, 266],
+    swirl: 47,
     delay: 2.24,
     stagger: 0.13,
   },
 };
 
-const PETAL_PATH = 'M 0 27 C -17 20 -44 4 -61 -24 C -81 -57 -69 -92 -45 -109 C -25 -124 5 -112 13 -89 C 23 -114 51 -118 69 -98 C 92 -72 77 -34 51 -8 C 31 12 10 29 0 27 Z';
-const PETAL_SHADE_PATH = 'M -61 -24 C -42 4 -18 21 0 27 C 12 31 37 11 51 -8 C 40 17 16 38 -5 35 C -34 25 -61 2 -69 -22 Z';
-const PETAL_RIM_PATH = 'M -45 -107 C -24 -124 5 -112 13 -89 C 23 -114 51 -118 68 -98';
-const PETAL_FOLD_PATH = 'M -34 -57 C -14 -34 13 -35 29 -61';
+const PETAL_PATHS = {
+  outer: 'M 0 36 C -21 26 -54 4 -70 -27 C -91 -67 -69 -103 -37 -112 C -8 -120 19 -96 24 -68 C 32 -95 58 -102 75 -80 C 98 -48 76 -7 43 22 C 25 37 8 42 0 36 Z',
+  mid: 'M 0 29 C -17 20 -43 3 -54 -22 C -69 -52 -49 -84 -24 -90 C -2 -96 15 -79 18 -57 C 25 -81 46 -84 59 -65 C 76 -39 57 -6 34 17 C 20 30 7 32 0 29 Z',
+  inner: 'M 0 21 C -13 12 -27 -4 -31 -23 C -36 -47 -16 -66 5 -62 C 22 -58 24 -42 19 -29 C 31 -43 46 -36 46 -19 C 46 2 23 22 0 21 Z',
+};
+const PETAL_SHADE_PATHS = {
+  outer: 'M -70 -27 C -49 5 -22 29 0 36 C 20 44 43 22 43 22 C 29 48 -1 53 -24 35 C -51 17 -69 -4 -76 -25 Z',
+  mid: 'M -54 -22 C -37 4 -15 24 0 29 C 15 34 34 17 34 17 C 20 38 -4 40 -20 25 C -39 10 -53 -7 -59 -20 Z',
+  inner: 'M -31 -23 C -19 -2 -7 15 0 21 C 12 27 23 10 23 10 C 13 30 -8 34 -20 16 C -29 3 -34 -10 -36 -22 Z',
+};
+const PETAL_RIM_PATHS = {
+  outer: 'M -37 -109 C -8 -120 19 -96 24 -68 C 32 -95 58 -102 75 -80',
+  mid: 'M -24 -88 C -2 -96 15 -79 18 -57 C 25 -81 46 -84 59 -65',
+  inner: 'M -16 -60 C 5 -65 22 -52 19 -29 C 31 -43 46 -36 46 -19',
+};
+const PETAL_FOLD_PATH = 'M -26 -54 C -8 -31 12 -33 26 -57';
 
 const POLLEN = Array.from({ length: 30 }, (_, i) => ({
   x: 400 + Math.cos(i * 2.399) * (92 + (i % 5) * 12),
@@ -37,21 +52,24 @@ const POLLEN = Array.from({ length: 30 }, (_, i) => ({
 
 function Petal({ index, ring }) {
   const layout = ROSE_RINGS[ring];
+  const depthOrderedAngles = [...layout.angles].sort(
+    (a, b) => Math.cos((b * Math.PI) / 180) - Math.cos((a * Math.PI) / 180),
+  );
   const variation = 1 + (((index * 7) % 5) - 2) * 0.026;
   const radius = layout.radius + ((index % 3) - 1) * 2.5;
-  const angle = layout.angles[index];
+  const angle = depthOrderedAngles[index];
   const delay = layout.delay + (index % 5) * layout.stagger;
-  const twist = ((index % 3) - 1) * 8;
+  const twist = layout.swirl + (((index * 3) % 5) - 2) * 5;
 
   return (
     <g
       className={`rose-petal rose-petal--${ring}`}
-      transform={`translate(400 326) rotate(${angle}) translate(0 ${-radius}) scale(${variation})`}
+      transform={`translate(400 326) rotate(${angle}) translate(0 ${-radius}) rotate(${twist}) scale(${variation})`}
     >
       <g className="rose-petal__motion" style={{ '--delay': `${delay}s`, '--twist': `${twist}deg`, '--twist-reverse': `${-twist}deg`, '--twist-soft': `${twist * 0.7}deg` }}>
-        <path className="rose-petal__surface" d={PETAL_PATH} />
-        <path className="rose-petal__shade" d={PETAL_SHADE_PATH} />
-        <path className="rose-petal__rim" d={PETAL_RIM_PATH} />
+        <path className="rose-petal__surface" d={PETAL_PATHS[ring]} />
+        <path className="rose-petal__shade" d={PETAL_SHADE_PATHS[ring]} />
+        <path className="rose-petal__rim" d={PETAL_RIM_PATHS[ring]} />
         <path className="rose-petal__fold" d={PETAL_FOLD_PATH} />
       </g>
     </g>
@@ -72,12 +90,19 @@ function Heart() {
 
 function RoseCentre() {
   return (
-    <g transform="translate(400 326)"><g className="rose-centre">
-      <path className="rose-centre__shadow" d="M 0 29 C -28 12 -43 -21 -24 -47 C -8 -69 22 -67 39 -48 C 58 -26 48 9 23 22 C 10 29 -5 22 -9 12 C -14 -1 -3 -15 10 -13 C 20 -12 24 -1 17 6 C 33 -2 29 -27 11 -35 C -9 -44 -29 -26 -25 -5 C -23 9 -12 22 0 29 Z" />
-      <path className="rose-centre__outer" d="M 0 25 C -24 11 -34 -15 -21 -37 C -8 -58 20 -61 36 -42 C 52 -23 43 5 22 17 C 11 24 -3 18 -6 8 C -10 -2 -1 -13 10 -10 C 17 -8 18 0 13 4 C 28 0 25 -20 11 -27 C -5 -34 -21 -19 -19 -3 C -18 9 -9 18 0 25 Z" />
-      <path className="rose-centre__curl" d="M 1 17 C -12 8 -16 -7 -8 -18 C 0 -28 14 -29 21 -18 C 28 -8 22 5 13 9 C 7 12 1 8 2 2 C 3 -3 10 -5 12 -1" />
-      <path className="rose-centre__glint" d="M -22 -30 C -13 -48 10 -51 25 -37" />
-    </g></g>
+    <g transform="translate(400 326)">
+      <g className="rose-centre">
+        <path
+          className="rose-centre__outer"
+          d="M -4 31 C -27 18 -40 -6 -29 -29 C -17 -53 12 -62 33 -45 C 54 -28 51 4 30 20 C 14 32 -8 26 -15 12 C -22 -2 -12 -20 4 -21 C 19 -22 27 -8 21 3 C 17 -10 3 -12 -4 -4 C -11 4 -5 15 3 17 C 15 21 29 9 30 -5 C 31 -24 14 -39 -3 -35 C -22 -31 -29 -9 -18 9 C -14 17 -9 24 -4 31 Z"
+        />
+        <path
+          className="rose-centre__curl"
+          d="M -3 -34 C 7 -51 27 -47 35 -32 C 43 -17 35 -1 22 5 C 14 8 6 4 6 -3 C 6 -10 14 -13 19 -8 C 25 -19 12 -30 1 -24 Z"
+        />
+        <path className="rose-centre__glint" d="M -22 -29 C -12 -47 9 -51 23 -39" />
+      </g>
+    </g>
   );
 }
 
