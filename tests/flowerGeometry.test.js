@@ -36,3 +36,8 @@ test('progress is clamped to the valid range', () => {
   assert.equal(interpolateShape(-1), HEART_PATH);
   assert.equal(interpolateShape(2), FLOWER_PATH);
 });
+
+test('the first flower point stays aligned with the heart top cleft', () => {
+  assert.ok(Math.abs(FLOWER_POINTS[0].x - 240) < 0.001);
+  assert.ok(FLOWER_POINTS[0].y < 130);
+});

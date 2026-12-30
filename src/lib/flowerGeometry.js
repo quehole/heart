@@ -19,11 +19,12 @@ function heartPoint(angle) {
 }
 
 function flowerPoint(angle) {
+  const petalAngle = angle - Math.PI / 2;
   const radius = 91 + 29 * Math.cos(5 * angle);
 
   return {
-    x: CENTER_X + radius * Math.cos(angle),
-    y: CENTER_Y + radius * Math.sin(angle),
+    x: CENTER_X + radius * Math.cos(petalAngle),
+    y: CENTER_Y + radius * Math.sin(petalAngle),
   };
 }
 
