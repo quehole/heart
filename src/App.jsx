@@ -45,10 +45,12 @@ function Petal({ index, count, ring, className }) {
 
 function Heart() {
   return (
-    <g className="heart" transform="translate(400 326)">
-      <path d="M 0 106 C -28 83 -157 -3 -157 -105 C -157 -190 -47 -211 0 -128 C 47 -211 157 -190 157 -105 C 157 -3 28 83 0 106 Z" fill="url(#heart-gradient)" />
-      <path d="M -104 -127 C -94 -169 -48 -176 -24 -154" fill="none" stroke="#fff1e8" strokeWidth="9" strokeLinecap="round" opacity=".52" />
-      <path d="M 0 88 C -44 48 -129 -18 -129 -103" fill="none" stroke="#a94361" strokeWidth="3" opacity=".22" />
+    <g transform="translate(400 326)">
+      <g className="heart">
+        <path d="M 0 106 C -28 83 -157 -3 -157 -105 C -157 -190 -47 -211 0 -128 C 47 -211 157 -190 157 -105 C 157 -3 28 83 0 106 Z" fill="url(#heart-gradient)" />
+        <path d="M -104 -127 C -94 -169 -48 -176 -24 -154" fill="none" stroke="#fff1e8" strokeWidth="9" strokeLinecap="round" opacity=".52" />
+        <path d="M 0 88 C -44 48 -129 -18 -129 -103" fill="none" stroke="#a94361" strokeWidth="3" opacity=".22" />
+      </g>
     </g>
   );
 }
@@ -173,7 +175,8 @@ export default function App() {
             <Heart />
           </g>
 
-          <g className="flower-core" transform="translate(400 326)">
+          <g transform="translate(400 326)">
+            <g className="flower-core">
             <circle className="core-shadow" cy="7" r="67" />
             <circle className="core-base" r="61" fill="url(#center-gradient)" />
             <circle className="core-rim" r="54" />
@@ -194,6 +197,7 @@ export default function App() {
               );
             })}
             <circle className="core-glint" cx="-19" cy="-23" r="10" />
+            </g>
           </g>
 
           <g className="pollen" aria-hidden="true">
