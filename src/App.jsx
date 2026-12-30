@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ROSE_RINGS, createPetalGeometry, getPetalAngle } from './lib/roseGeometry.js';
+import { ROSE_RINGS, createPetalGeometry, getPetalPlacement } from './lib/roseGeometry.js';
 
 const POLLEN = Array.from({ length: 24 }, (_, i) => ({
   x: 400 + Math.cos(i*2.399)*(96+(i%5)*13), y: 326 + Math.sin(i*2.399)*(92+(i%5)*13),
@@ -10,36 +10,38 @@ const POLLEN = Array.from({ length: 24 }, (_, i) => ({
 function Petal({ index, ring }) {
   const layout = ROSE_RINGS[ring];
   const seed = layout.seed + index * 7;
-  const angle = getPetalAngle(ring, index);
-  const widthVariation = 1 + Math.sin(seed * 1.7) * 0.065;
-  const lengthVariation = 1 + Math.cos(seed * 1.31) * 0.045;
-  const radialVariation = Math.sin(seed * 0.83) * 2.4;
-  const twist = layout.twist + Math.sin(seed * 2.11) * 6;
+  const placement = getPetalPlacement(ring, index);
   const delay = layout.delay + ((index * 7) % layout.angles.length) * layout.stagger;
-  const sway = Math.sin(seed * 0.97) * 0.12;
   const geometry = createPetalGeometry(
-    layout.width * widthVariation,
-    layout.length * lengthVariation,
+    layout.width * placement.widthScale,
+    layout.length * placement.lengthScale,
     seed,
   );
 
   return (
     <g
       className={`rose-petal rose-petal--${ring}`}
-      transform={`translate(400 326) rotate(${angle}) translate(0 ${-(layout.radius + radialVariation)}) rotate(${twist})`}
+      transform={`translate(400 326) rotate(${placement.angle}) translate(${placement.tangentOffset.toFixed(2)} ${-(layout.radius + placement.radialOffset).toFixed(2)}) rotate(${placement.twist.toFixed(2)}) skewX(${placement.lean.toFixed(2)})`}
     >
-      <g className="rose-petal__settle" style={{
-        '--sway': `${sway}deg`,
-        '--settle-delay': `${(seed % 17) * 0.19}s`,
-      }}>
-        <g className="rose-petal__motion" style={{
-          '--delay': `${delay}s`,
-          '--duration': `${layout.duration + (index % 3) * 0.14}s`,
-          '--twist': `${twist}deg`,
-          '--twist-reverse': `${-twist * 0.72}deg`,
-          '--twist-soft': `${twist * 0.32}deg`,
-          '--twist-settle': `${-twist * 0.064}deg`,
-        }}>
+      <g
+        className="rose-petal__settle"
+        style={{
+          '--sway': `${placement.sway.toFixed(2)}deg`,
+          '--settle-delay': `${placement.settleDelay}s`,
+        }}
+      >
+        <g
+          className="rose-petal__motion"
+          style={{
+            '--delay': `${delay}s`,
+            '--duration': `${layout.duration + (index % 3) * 0.14}s`,
+            '--twist': `${placement.twist.toFixed(2)}deg`,
+            '--twist-reverse': `${(-placement.twist * 0.78).toFixed(2)}deg`,
+            '--twist-soft': `${(placement.twist * 0.38).toFixed(2)}deg`,
+            '--petal-lean': `${placement.lean.toFixed(2)}deg`,
+            '--open-drift': `${(placement.tangentOffset * 0.22).toFixed(2)}px`,
+          }}
+        >
           <path className="rose-petal__surface" d={geometry.surface} />
           <path className="rose-petal__light" d={geometry.surface} />
           <path className="rose-petal__lower-fold" d={geometry.lowerFold} />
@@ -71,7 +73,7 @@ function Heart() {
 
 function RoseCentre() {
   return (
-    <g transform="translate(400 326)">
+    <g transform="translate(400 326) rotate(9)">
       <g className="rose-centre">
         <ellipse className="rose-centre__occlusion" cx="0" cy="4" rx="39" ry="32" />
         <path className="rose-centre__rear-petal" d="M -29 24 C -51 5 -45 -29 -20 -48 C 2 -64 31 -56 43 -34 C 55 -11 42 15 22 27 C 36 4 28 -18 12 -24 C -8 -31 -26 -15 -23 4 C -21 14 -15 20 -7 24 Z" />
@@ -230,16 +232,24 @@ export default function App() {
           </g>
 
           <g className="rose-layer rose-layer--outer" filter="url(#rose-contact-shadow)">
-            {ROSE_RINGS.outer.angles.map((_, index) => <Petal key={index} index={index} ring="outer" />)}
+            <g transform="translate(400 326) rotate(-8) scale(1.12 .94) translate(-400 -326)">
+              {ROSE_RINGS.outer.angles.map((_, index) => <Petal key={index} index={index} ring="outer" />)}
+            </g>
           </g>
           <g className="rose-layer rose-layer--middle" filter="url(#rose-contact-shadow)">
-            {ROSE_RINGS.middle.angles.map((_, index) => <Petal key={index} index={index} ring="middle" />)}
+            <g transform="translate(400 326) rotate(6) scale(1.01 1.04) translate(-400 -326)">
+              {ROSE_RINGS.middle.angles.map((_, index) => <Petal key={index} index={index} ring="middle" />)}
+            </g>
           </g>
           <g className="rose-layer rose-layer--inner" filter="url(#rose-contact-shadow)">
-            {ROSE_RINGS.inner.angles.map((_, index) => <Petal key={index} index={index} ring="inner" />)}
+            <g transform="translate(400 326) rotate(-13) scale(.98 1.03) translate(-400 -326)">
+              {ROSE_RINGS.inner.angles.map((_, index) => <Petal key={index} index={index} ring="inner" />)}
+            </g>
           </g>
           <g className="rose-layer rose-layer--core" filter="url(#rose-contact-shadow)">
-            {ROSE_RINGS.core.angles.map((_, index) => <Petal key={index} index={index} ring="core" />)}
+            <g transform="translate(400 326) rotate(11) scale(.92 1.08) translate(-400 -326)">
+              {ROSE_RINGS.core.angles.map((_, index) => <Petal key={index} index={index} ring="core" />)}
+            </g>
           </g>
 
           <g className="heart-bud"><Heart /></g>

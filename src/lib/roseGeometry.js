@@ -1,32 +1,44 @@
 export const ROSE_RINGS = {
   outer: {
-    radius: 39,
+    radius: 40,
     width: 116,
-    length: 137,
-    angles: [-98, -75, -49, -25, 2, 27, 51, 78, 101, 127, 151, 176, 202, 226, 251],
-    twist: 12,
+    length: 139,
+    angles: [-157, -135, -111, -91, -65, -42, -18, 7, 27, 53, 75, 95, 118, 138, 158],
+    twist: 9,
+    radialJitter: 8.5,
+    tangentJitter: 12,
+    widthVariance: 0.13,
+    lengthVariance: 0.15,
     delay: 4.02,
     stagger: 0.078,
     duration: 2.55,
     seed: 13,
   },
   middle: {
-    radius: 27,
+    radius: 28,
     width: 96,
-    length: 116,
-    angles: [-111, -81, -55, -28, 4, 32, 62, 91, 119, 149, 179, 211],
-    twist: 27,
+    length: 117,
+    angles: [-143, -111, -80, -54, -24, 5, 29, 59, 88, 116, 146, 176],
+    twist: 25,
+    radialJitter: 5.8,
+    tangentJitter: 8,
+    widthVariance: 0.11,
+    lengthVariance: 0.12,
     delay: 3.16,
     stagger: 0.09,
     duration: 2.2,
     seed: 29,
   },
   inner: {
-    radius: 14,
+    radius: 15,
     width: 74,
-    length: 94,
-    angles: [-119, -77, -37, 4, 43, 82, 123, 164, 207],
-    twist: 43,
+    length: 96,
+    angles: [-128, -86, -47, -5, 36, 74, 111, 148, 181],
+    twist: 42,
+    radialJitter: 3.8,
+    tangentJitter: 5,
+    widthVariance: 0.09,
+    lengthVariance: 0.1,
     delay: 2.48,
     stagger: 0.102,
     duration: 1.82,
@@ -35,9 +47,13 @@ export const ROSE_RINGS = {
   core: {
     radius: 5,
     width: 53,
-    length: 70,
-    angles: [-116, -52, 15, 78, 145, 211],
-    twist: 58,
+    length: 71,
+    angles: [-112, -49, 18, 83, 146, 189],
+    twist: 56,
+    radialJitter: 2,
+    tangentJitter: 2.5,
+    widthVariance: 0.07,
+    lengthVariance: 0.08,
     delay: 1.92,
     stagger: 0.12,
     duration: 1.55,
@@ -53,9 +69,44 @@ function noise(seed, salt = 0) {
   return (value - Math.floor(value)) * 2 - 1;
 }
 
+export function getPetalAngle(ring, index) {
+  const layout = ROSE_RINGS[ring];
+  if (!layout || !Number.isInteger(index) || index < 0 || index >= layout.angles.length) {
+    throw new RangeError(`Unknown rose petal: ${ring}[${index}]`);
+  }
+
+  return [...layout.angles].sort(
+    (a, b) => Math.cos((b * Math.PI) / 180) - Math.cos((a * Math.PI) / 180),
+  )[index];
+}
+
 /**
- * Builds a one-piece cupped rose petal with an uneven, lightly ruffled rim.
- * Geometry is deterministic so the same petal remains stable between renders.
+ * Gives each petal a stable, individual position and lean.
+ * Tangential drift, radial reach and orientation break the concentric-rosette effect.
+ */
+export function getPetalPlacement(ring, index) {
+  const layout = ROSE_RINGS[ring];
+  if (!layout || !Number.isInteger(index) || index < 0 || index >= layout.angles.length) {
+    throw new RangeError(`Unknown rose petal: ${ring}[${index}]`);
+  }
+
+  const seed = layout.seed + index * 7;
+  return {
+    angle: getPetalAngle(ring, index),
+    radialOffset: noise(seed, 11) * layout.radialJitter,
+    tangentOffset: noise(seed, 12) * layout.tangentJitter,
+    twist: layout.twist + noise(seed, 13) * (ring === 'outer' ? 14 : 10),
+    widthScale: 1 + noise(seed, 14) * layout.widthVariance,
+    lengthScale: 1 + noise(seed, 15) * layout.lengthVariance,
+    lean: noise(seed, 16) * (ring === 'outer' ? 7 : 5),
+    sway: noise(seed, 17) * 0.16,
+    settleDelay: (Math.abs(noise(seed, 18)) * 4.2).toFixed(2),
+  };
+}
+
+/**
+ * Creates a cupped petal with an asymmetric, ruffled rim and a rolled edge.
+ * The outline is deterministic, but every seed produces a subtly different profile.
  */
 export function createPetalGeometry(width, length, seed = 0) {
   if (!Number.isFinite(width) || !Number.isFinite(length) || width <= 0 || length <= 0) {
@@ -63,51 +114,54 @@ export function createPetalGeometry(width, length, seed = 0) {
   }
 
   const n = round;
-  const left = clamp(0.79 + noise(seed, 1) * 0.045, 0.72, 0.86);
-  const right = clamp(0.77 + noise(seed, 2) * 0.05, 0.69, 0.85);
-  const shoulder = clamp(0.34 + noise(seed, 3) * 0.055, 0.27, 0.41);
-  const crownLift = noise(seed, 4) * length * 0.045;
-  const notch = clamp(0.045 + noise(seed, 5) * 0.035, 0.012, 0.08);
-  const base = length * (0.16 + noise(seed, 6) * 0.018);
-  const leftCurl = noise(seed, 7) * width * 0.055;
-  const rightCurl = noise(seed, 8) * width * 0.06;
-  const asymmetry = noise(seed, 9) * width * 0.06;
+  const left = clamp(0.79 + noise(seed, 1) * 0.07, 0.68, 0.88);
+  const right = clamp(0.76 + noise(seed, 2) * 0.08, 0.66, 0.86);
+  const shoulder = clamp(0.34 + noise(seed, 3) * 0.08, 0.25, 0.43);
+  const crownLift = noise(seed, 4) * length * 0.065;
+  const notch = clamp(0.05 + noise(seed, 5) * 0.04, 0.008, 0.09);
+  const base = length * (0.16 + noise(seed, 6) * 0.022);
+  const leftCurl = noise(seed, 7) * width * 0.075;
+  const rightCurl = noise(seed, 8) * width * 0.085;
+  const edgeWave = noise(seed, 9) * length * 0.045;
+  const asymmetry = noise(seed, 10) * width * 0.09;
+  const cup = 1 + noise(seed, 11) * 0.08;
 
   const surface = [
     `M 0 ${n(base)}`,
     `C ${n(-width * 0.2)} ${n(base * 0.72)} ${n(-width * 0.57)} ${n(-length * 0.02)} ${n(-width * left)} ${n(-length * 0.28)}`,
-    `C ${n(-width * 0.99 + leftCurl)} ${n(-length * 0.52)} ${n(-width * 0.94)} ${n(-length * 0.82)} ${n(-width * shoulder)} ${n(-length * 0.94 + crownLift)}`,
-    `C ${n(-width * 0.48)} ${n(-length * 1.045)} ${n(-width * 0.2)} ${n(-length * 0.99)} ${n(-width * 0.085)} ${n(-length * (0.86 + notch))}`,
-    `C ${n(-width * 0.015)} ${n(-length * 0.79)} ${n(width * 0.015)} ${n(-length * 0.82)} ${n(width * (0.09 + notch))} ${n(-length * 0.91)}`,
-    `C ${n(width * 0.27)} ${n(-length * 1.035 + crownLift * 0.35)} ${n(width * 0.55 + asymmetry)} ${n(-length * 0.98)} ${n(width * right)} ${n(-length * 0.74)}`,
-    `C ${n(width * 0.94 + rightCurl)} ${n(-length * 0.48)} ${n(width * 0.76)} ${n(-length * 0.16)} ${n(width * 0.4)} ${n(base * 0.18)}`,
-    `C ${n(width * 0.2)} ${n(base + length * 0.08)} ${n(width * 0.055)} ${n(base + length * 0.09)} 0 ${n(base)} Z`,
+    `C ${n(-width * 0.99 + leftCurl)} ${n(-length * 0.52)} ${n(-width * 0.94)} ${n(-length * 0.72 + edgeWave)} ${n(-width * 0.79)} ${n(-length * 0.84)}`,
+    `C ${n(-width * 0.72)} ${n(-length * 0.99)} ${n(-width * 0.57)} ${n(-length * 1.035 + crownLift)} ${n(-width * shoulder)} ${n(-length * 0.94 + crownLift)}`,
+    `C ${n(-width * 0.45)} ${n(-length * 1.025 + edgeWave)} ${n(-width * 0.27)} ${n(-length * 1.075)} ${n(-width * 0.12)} ${n(-length * (0.91 + notch))}`,
+    `C ${n(-width * 0.035)} ${n(-length * 0.82)} ${n(width * 0.025)} ${n(-length * 0.84)} ${n(width * (0.11 + notch))} ${n(-length * 0.93)}`,
+    `C ${n(width * 0.29)} ${n(-length * 1.065 + crownLift * 0.42)} ${n(width * 0.55 + asymmetry)} ${n(-length * 1.01)} ${n(width * right)} ${n(-length * 0.75)}`,
+    `C ${n(width * 0.95 + rightCurl)} ${n(-length * 0.48)} ${n(width * 0.76)} ${n(-length * 0.16)} ${n(width * 0.4)} ${n(base * 0.18)}`,
+    `C ${n(width * 0.2)} ${n(base + length * 0.08 * cup)} ${n(width * 0.055)} ${n(base + length * 0.09)} 0 ${n(base)} Z`,
   ].join(' ');
 
   const lowerFold = [
     `M ${n(-width * left)} ${n(-length * 0.28)}`,
     `C ${n(-width * 0.61)} ${n(-length * 0.04)} ${n(-width * 0.26)} ${n(base * 0.92)} 0 ${n(base)}`,
-    `C ${n(width * 0.28)} ${n(base + length * 0.075)} ${n(width * 0.54)} ${n(-length * 0.035)} ${n(width * right)} ${n(-length * 0.74)}`,
+    `C ${n(width * 0.28)} ${n(base + length * 0.075)} ${n(width * 0.54)} ${n(-length * 0.035)} ${n(width * right)} ${n(-length * 0.75)}`,
     `C ${n(width * 0.68)} ${n(-length * 0.2)} ${n(width * 0.32)} ${n(base + length * 0.15)} ${n(-width * 0.04)} ${n(base + length * 0.14)}`,
     `C ${n(-width * 0.39)} ${n(base + length * 0.105)} ${n(-width * 0.72)} ${n(-length * 0.02)} ${n(-width * left)} ${n(-length * 0.28)} Z`,
   ].join(' ');
 
   const curledLip = [
-    `M ${n(-width * 0.64)} ${n(-length * 0.67)}`,
-    `C ${n(-width * 0.52)} ${n(-length * 0.92)} ${n(-width * 0.24)} ${n(-length * 1.005)} ${n(-width * 0.075)} ${n(-length * 0.86)}`,
-    `C ${n(width * 0.04)} ${n(-length * 0.77)} ${n(width * 0.07)} ${n(-length * 0.7)} ${n(width * 0.19)} ${n(-length * 0.72)}`,
-    `C ${n(width * 0.36)} ${n(-length * 0.98)} ${n(width * 0.63)} ${n(-length * 0.96)} ${n(width * 0.73)} ${n(-length * 0.74)}`,
+    `M ${n(-width * (0.63 + noise(seed, 19) * 0.035))} ${n(-length * 0.65)}`,
+    `C ${n(-width * 0.53)} ${n(-length * 0.92)} ${n(-width * 0.24)} ${n(-length * 1.02)} ${n(-width * (0.075 + notch * 0.2))} ${n(-length * 0.86)}`,
+    `C ${n(width * 0.04)} ${n(-length * 0.76)} ${n(width * 0.09)} ${n(-length * 0.69)} ${n(width * 0.2)} ${n(-length * 0.72)}`,
+    `C ${n(width * 0.37)} ${n(-length * 0.98)} ${n(width * (0.62 + noise(seed, 20) * 0.04))} ${n(-length * 0.97)} ${n(width * 0.73)} ${n(-length * 0.75)}`,
   ].join(' ');
 
   const rim = [
     `M ${n(-width * shoulder)} ${n(-length * 0.94 + crownLift)}`,
-    `C ${n(-width * 0.48)} ${n(-length * 1.045)} ${n(-width * 0.2)} ${n(-length * 0.99)} ${n(-width * 0.085)} ${n(-length * (0.86 + notch))}`,
-    `C ${n(width * 0.015)} ${n(-length * 0.82)} ${n(width * 0.09)} ${n(-length * 0.91)} ${n(width * 0.27)} ${n(-length * 1.035 + crownLift * 0.35)}`,
-    `C ${n(width * 0.55 + asymmetry)} ${n(-length * 0.98)} ${n(width * right)} ${n(-length * 0.74)} ${n(width * 0.73)} ${n(-length * 0.48)}`,
+    `C ${n(-width * 0.45)} ${n(-length * 1.025 + edgeWave)} ${n(-width * 0.27)} ${n(-length * 1.075)} ${n(-width * 0.12)} ${n(-length * (0.91 + notch))}`,
+    `C ${n(-width * 0.035)} ${n(-length * 0.82)} ${n(width * 0.025)} ${n(-length * 0.84)} ${n(width * (0.11 + notch))} ${n(-length * 0.93)}`,
+    `C ${n(width * 0.29)} ${n(-length * 1.065 + crownLift * 0.42)} ${n(width * 0.55 + asymmetry)} ${n(-length * 1.01)} ${n(width * right)} ${n(-length * 0.75)}`,
   ].join(' ');
 
   const centralRidge = [
-    `M ${n(width * noise(seed, 10) * 0.025)} ${n(base * 0.75)}`,
+    `M ${n(width * noise(seed, 21) * 0.035)} ${n(base * 0.75)}`,
     `C ${n(-width * 0.13)} ${n(-length * 0.16)} ${n(width * 0.02)} ${n(-length * 0.52)} ${n(width * 0.12)} ${n(-length * 0.78)}`,
   ].join(' ');
 
@@ -115,6 +169,7 @@ export function createPetalGeometry(width, length, seed = 0) {
     `M ${n(-width * 0.04)} ${n(-length * 0.23)}`,
     `C ${n(-width * 0.18)} ${n(-length * 0.4)} ${n(-width * 0.34)} ${n(-length * 0.5)} ${n(-width * 0.48)} ${n(-length * 0.58)}`,
   ].join(' ');
+
   const fineVeinRight = [
     `M ${n(width * 0.03)} ${n(-length * 0.3)}`,
     `C ${n(width * 0.2)} ${n(-length * 0.42)} ${n(width * 0.36)} ${n(-length * 0.49)} ${n(width * 0.53)} ${n(-length * 0.56)}`,
@@ -134,15 +189,4 @@ export function createPetalGeometry(width, length, seed = 0) {
     wrinkleA,
     wrinkleB,
   };
-}
-
-export function getPetalAngle(ring, index) {
-  const layout = ROSE_RINGS[ring];
-  if (!layout || !Number.isInteger(index) || index < 0 || index >= layout.angles.length) {
-    throw new RangeError(`Unknown rose petal: ${ring}[${index}]`);
-  }
-
-  return [...layout.angles].sort(
-    (a, b) => Math.cos((b * Math.PI) / 180) - Math.cos((a * Math.PI) / 180),
-  )[index];
 }
