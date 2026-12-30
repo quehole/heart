@@ -98,17 +98,17 @@ button { font: inherit; }
 .sepal { fill: #718d65; opacity: 0; transform-origin: 400px 350px; transform: scale(.2); transition: opacity .8s ease 1.1s, transform 1.1s var(--ease-bloom) 1s; }
 
 .flower { transform-origin: 400px 326px; }
-.petal { transform-box: view-box; transform-origin: 400px 326px; }
-.petal__shape, .petal__inner-light, .petal__vein { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
-.petal__shape { fill: url(#petal-outer); stroke: rgba(176, 74, 111, .28); stroke-width: 2; filter: drop-shadow(0 8px 9px rgba(147, 61, 91, .16)); }
-.petal__inner-light { fill: url(#petal-inner); opacity: 0; mix-blend-mode: screen; }
+.petal__motion { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; }
+.petal__shape { opacity: 1; fill: url(#petal-outer); stroke: rgba(176, 74, 111, .28); stroke-width: 2; filter: drop-shadow(0 8px 9px rgba(147, 61, 91, .16)); }
+.petal__inner-light, .petal__vein { opacity: 0; }
+.petal__inner-light { fill: url(#petal-inner); mix-blend-mode: screen; }
 .petal__vein { fill: none; stroke: rgba(255, 240, 228, .55); stroke-width: 2.5; stroke-linecap: round; }
 .petal__vein--side { opacity: .45; stroke-width: 1.4; }
 .petal--mid .petal__shape { fill: url(#petal-mid); }
 .petal--inner .petal__shape { fill: url(#petal-inner); }
-.scene--blooming .petal--outer .petal__shape, .scene--bloomed .petal--outer .petal__shape { animation: petal-unfurl 1.75s var(--ease-bloom) var(--delay) both; }
-.scene--blooming .petal--mid .petal__shape, .scene--bloomed .petal--mid .petal__shape { animation: petal-unfurl-mid 1.5s var(--ease-bloom) var(--delay) both; }
-.scene--blooming .petal--inner .petal__shape, .scene--bloomed .petal--inner .petal__shape { animation: petal-unfurl-inner 1.3s var(--ease-bloom) var(--delay) both; }
+.scene--blooming .petal--outer .petal__motion, .scene--bloomed .petal--outer .petal__motion { animation: petal-unfurl 1.75s var(--ease-bloom) var(--delay) both; }
+.scene--blooming .petal--mid .petal__motion, .scene--bloomed .petal--mid .petal__motion { animation: petal-unfurl-mid 1.5s var(--ease-bloom) var(--delay) both; }
+.scene--blooming .petal--inner .petal__motion, .scene--bloomed .petal--inner .petal__motion { animation: petal-unfurl-inner 1.3s var(--ease-bloom) var(--delay) both; }
 .scene--blooming .petal__inner-light, .scene--bloomed .petal__inner-light { animation: petal-detail 1.1s ease calc(var(--delay) + .35s) both; }
 .scene--blooming .petal__vein, .scene--bloomed .petal__vein { animation: petal-detail 1s ease calc(var(--delay) + .55s) both; }
 
@@ -143,9 +143,9 @@ button { font: inherit; }
 
 @keyframes heart-breathe { 0%, 100% { transform: scale(1); } 48% { transform: scale(1.035); } }
 @keyframes heart-awaken { 0% { transform: scale(1); } 30% { transform: scale(1.12); } 55% { transform: scale(.96); } 76% { transform: scale(1.09); } 100% { transform: scale(.9); } }
-@keyframes petal-unfurl { 0% { opacity: 0; transform: scale(.06, .12) rotate(-18deg); } 48% { opacity: 1; } 74% { transform: scale(1.06, 1.08) rotate(5deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
-@keyframes petal-unfurl-mid { 0% { opacity: 0; transform: scale(.05, .1) rotate(24deg); } 55% { opacity: 1; } 78% { transform: scale(1.08, 1.05) rotate(-5deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
-@keyframes petal-unfurl-inner { 0% { opacity: 0; transform: scale(.02, .08) rotate(-28deg); } 50% { opacity: 1; } 78% { transform: scale(1.08, 1.06) rotate(4deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes petal-unfurl { 0% { opacity: 0; transform: scale(.06, .12) rotate(-18deg); } 48% { opacity: 1; } 74% { transform: scale(1.035, 1.045) rotate(4deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes petal-unfurl-mid { 0% { opacity: 0; transform: scale(.05, .1) rotate(14deg); } 55% { opacity: 1; } 78% { transform: scale(1.035, 1.025) rotate(-3deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
+@keyframes petal-unfurl-inner { 0% { opacity: 0; transform: scale(.02, .08) rotate(-12deg); } 50% { opacity: 1; } 78% { transform: scale(1.025, 1.035) rotate(2deg); } 100% { opacity: 1; transform: scale(1) rotate(0); } }
 @keyframes petal-detail { from { opacity: 0; } to { opacity: .78; } }
 @keyframes stamen-appear { from { opacity: 0; transform: scale(.1); } to { opacity: 1; transform: scale(1); } }
 @keyframes pollen-rise { 0% { opacity: 0; transform: translate(0, 0) scale(.3); } 20% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.05); } }
@@ -167,7 +167,8 @@ button { font: inherit; }
   .heart { animation: none; }
   .scene--resting .heart-bud { opacity: 1; }
   .scene--bloomed .heart-bud { opacity: 0; }
-  .scene--bloomed .petal__shape { opacity: 1; transform: none; }
+  .scene--bloomed .petal__motion { opacity: 1; transform: none; }
+  .scene--bloomed .petal__shape { opacity: 1; }
   .scene--bloomed .petal__inner-light, .scene--bloomed .petal__vein { opacity: .78; }
   .scene--bloomed .stamen { opacity: 1; }
   .scene--bloomed .flower-core, .scene--bloomed .stem { opacity: 1; }

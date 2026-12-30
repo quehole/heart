@@ -22,23 +22,19 @@ function Petal({ index, count, ring, className }) {
 
   return (
     <g className={`petal ${className}`} transform={`translate(400 326) rotate(${angle})`}>
-      <path
-        className="petal__shape"
-        d="M 0 12 C -34 -28 -104 -105 -83 -185 C -69 -237 -21 -260 0 -276 C 21 -260 69 -237 83 -185 C 104 -105 34 -28 0 12 Z"
-        style={{ '--delay': `${delay}s` }}
-      />
-      <path
-        className="petal__inner-light"
-        d="M 0 -8 C -22 -58 -55 -132 -43 -192 C -35 -222 -13 -244 0 -253 C 13 -244 35 -222 43 -192 C 55 -132 22 -58 0 -8 Z"
-        style={{ '--delay': `${delay}s` }}
-      />
-      <path
-        className="petal__vein"
-        d="M 0 0 C -4 -74 8 -160 0 -249"
-        style={{ '--delay': `${delay}s` }}
-      />
-      <path className="petal__vein petal__vein--side" d="M 0 -96 C -18 -127 -35 -151 -48 -165" />
-      <path className="petal__vein petal__vein--side" d="M 0 -96 C 18 -127 35 -151 48 -165" />
+      <g className="petal__motion" style={{ '--delay': `${delay}s` }}>
+        <path
+          className="petal__shape"
+          d="M 0 12 C -34 -28 -104 -105 -83 -185 C -69 -237 -21 -260 0 -276 C 21 -260 69 -237 83 -185 C 104 -105 34 -28 0 12 Z"
+        />
+        <path
+          className="petal__inner-light"
+          d="M 0 -8 C -22 -58 -55 -132 -43 -192 C -35 -222 -13 -244 0 -253 C 13 -244 35 -222 43 -192 C 55 -132 22 -58 0 -8 Z"
+        />
+        <path className="petal__vein" d="M 0 0 C -4 -74 8 -160 0 -249" />
+        <path className="petal__vein petal__vein--side" d="M 0 -96 C -18 -127 -35 -151 -48 -165" />
+        <path className="petal__vein petal__vein--side" d="M 0 -96 C 18 -127 35 -151 48 -165" />
+      </g>
     </g>
   );
 }
