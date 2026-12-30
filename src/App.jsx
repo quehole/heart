@@ -48,7 +48,7 @@ function Petal({ index, ring }) {
       className={`rose-petal rose-petal--${ring}`}
       transform={`translate(400 326) rotate(${angle}) translate(0 ${-radius}) scale(${variation})`}
     >
-      <g className="rose-petal__motion" style={{ '--delay': `${delay}s`, '--twist': `${twist}deg` }}>
+      <g className="rose-petal__motion" style={{ '--delay': `${delay}s`, '--twist': `${twist}deg`, '--twist-reverse': `${-twist}deg`, '--twist-soft': `${twist * 0.7}deg` }}>
         <path className="rose-petal__surface" d={PETAL_PATH} />
         <path className="rose-petal__shade" d={PETAL_SHADE_PATH} />
         <path className="rose-petal__rim" d={PETAL_RIM_PATH} />
@@ -72,12 +72,12 @@ function Heart() {
 
 function RoseCentre() {
   return (
-    <g className="rose-centre" transform="translate(400 326)">
+    <g transform="translate(400 326)"><g className="rose-centre">
       <path className="rose-centre__shadow" d="M 0 29 C -28 12 -43 -21 -24 -47 C -8 -69 22 -67 39 -48 C 58 -26 48 9 23 22 C 10 29 -5 22 -9 12 C -14 -1 -3 -15 10 -13 C 20 -12 24 -1 17 6 C 33 -2 29 -27 11 -35 C -9 -44 -29 -26 -25 -5 C -23 9 -12 22 0 29 Z" />
       <path className="rose-centre__outer" d="M 0 25 C -24 11 -34 -15 -21 -37 C -8 -58 20 -61 36 -42 C 52 -23 43 5 22 17 C 11 24 -3 18 -6 8 C -10 -2 -1 -13 10 -10 C 17 -8 18 0 13 4 C 28 0 25 -20 11 -27 C -5 -34 -21 -19 -19 -3 C -18 9 -9 18 0 25 Z" />
       <path className="rose-centre__curl" d="M 1 17 C -12 8 -16 -7 -8 -18 C 0 -28 14 -29 21 -18 C 28 -8 22 5 13 9 C 7 12 1 8 2 2 C 3 -3 10 -5 12 -1" />
       <path className="rose-centre__glint" d="M -22 -30 C -13 -48 10 -51 25 -37" />
-    </g>
+    </g></g>
   );
 }
 
@@ -209,12 +209,12 @@ export default function App() {
 
           <g className="heart-bud"><Heart /></g>
 
-          <g className="closed-rosebud" transform="translate(400 326)">
+          <g transform="translate(400 326)"><g className="closed-rosebud">
             <path className="closed-rosebud__shape" d="M 0 46 C -35 27 -46 -8 -27 -43 C -15 -66 8 -77 0 -99 C 34 -77 55 -40 45 -5 C 39 21 19 40 0 46 Z" />
             <path className="closed-rosebud__fold" d="M -20 -18 C -15 -48 12 -61 29 -37 C 42 -18 28 8 9 12 C 24 -4 13 -24 -3 -22 C -12 -21 -19 -11 -20 -18 Z" />
             <path className="closed-rosebud__shine" d="M -15 -46 C -7 -64 12 -70 23 -57" />
             <path className="closed-rosebud__sepal" d="M -25 27 C -15 17 -8 21 0 46 C 8 21 15 17 25 27 C 18 43 7 52 0 54 C -7 52 -18 43 -25 27 Z" />
-          </g>
+          </g></g>
 
           <RoseCentre />
 
