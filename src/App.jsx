@@ -7,15 +7,6 @@ const POLLEN = Array.from({ length: 24 }, (_, i) => ({
   delay: 5.1+(i%9)*.19, radius: 1+(i%3)*.55,
 }));
 
-const POLLEN = Array.from({ length: 30 }, (_, i) => ({
-  x: 400 + Math.cos(i * 2.399) * (92 + (i % 5) * 12),
-  y: 326 + Math.sin(i * 2.399) * (88 + (i % 5) * 12),
-  dx: Math.cos(i * 2.399) * (30 + (i % 4) * 11),
-  dy: Math.sin(i * 2.399) * (36 + (i % 3) * 13) - 15,
-  delay: 4.6 + (i % 9) * 0.16,
-  radius: 1.1 + (i % 3) * 0.6,
-}));
-
 function Petal({ index, ring }) {
   const layout = ROSE_RINGS[ring];
   const angle = getPetalAngle(ring, index);
